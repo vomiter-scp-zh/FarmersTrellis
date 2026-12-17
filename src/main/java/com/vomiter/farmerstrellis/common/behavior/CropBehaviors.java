@@ -106,6 +106,8 @@ public final class CropBehaviors {
                     BlockPos offset;
                     if (value.isJsonArray()) {
                         var vec = value.getAsJsonArray();
+                        if (vec.size() != 3)
+                            throw new JsonSyntaxException("Direction offset must contain exactly three coordinates: " + vec);
                         offset =
                                 new BlockPos(
                                         vec.get(0).getAsInt(),

@@ -9,6 +9,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -48,7 +49,7 @@ public record TrellisCategory(IDrawable icon) implements IRecipeCategory<Trellis
         var lines = recipe.lines();
         for (int i = 0; i < Math.min(lines.size(), 5); i++) {
             if (i == 4 && lines.size() > 5) {
-                gui.drawString(font, TrellisDescription.text("more"), 2, 78 + i * 10, 0x304632, false);
+                gui.drawString(font, TrellisDescription.text("more").plainCopy().withStyle(ChatFormatting.ITALIC), 2, 78 + i * 10, 0x304632, false);
             } else {
                 gui.drawString(font, lines.get(i), 2, 78 + i * 10, 0x353535, false);
             }

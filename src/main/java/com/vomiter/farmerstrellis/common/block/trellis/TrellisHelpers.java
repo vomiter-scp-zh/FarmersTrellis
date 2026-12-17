@@ -101,7 +101,15 @@ public class TrellisHelpers {
 
     public static final class Pruning extends ShearsDispenseItemBehavior {
         public static void register() {
-            DispenserBlock.registerBehavior(Items.SHEARS, new Pruning());
+            var previous = DispenserBlock.DISPENSER_REGISTRY.get(Items.SHEARS);
+            var pruning = new Pruning();
+            DispenserBlock.registerBehavior(Items.SHEARS, (source, stack) -> {
+                var face = source.getBlockState().getValue(DispenserBlock.FACING);
+                if (source.getLevel().getBlockEntity(source.getPos().relative(face))
+                        instanceof TrellisBlockEntity trellis && trellis.crop() != null)
+                    return pruning.dispense(source, stack);
+                return previous.dispense(source, stack);
+            });
         }
 
         protected @NotNull ItemStack execute(BlockSource source, @NotNull ItemStack stack) {

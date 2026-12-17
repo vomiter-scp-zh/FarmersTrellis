@@ -2,6 +2,12 @@
   "display_drops": [
     "farmersdelight:tomato"
   ],
+  "forge:conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "farmersdelight"
+    }
+  ],
   "loot_table": "farmerstrellis:blocks/tomato",
   "right_click_harvest": true
 }

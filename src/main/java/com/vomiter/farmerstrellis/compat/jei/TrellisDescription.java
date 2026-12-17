@@ -44,23 +44,28 @@ final class TrellisDescription {
         boolean dry = false;
         for (var entry : common) {
             switch (entry.kind()) {
-                case LIGHT -> minimum(levels, "light", entry.minimum());
-                case MOISTURE -> minimum(levels, "moisture", entry.minimum());
+                case LIGHT -> range(levels, "light", entry);
+                case MOISTURE -> range(levels, "moisture", entry);
                 case DRY -> dry = true;
                 case OTHER -> varies = true;
             }
         }
         if (!levels.getSiblings().isEmpty()) lines.add(levels);
-        if (dry) lines.add(text("dry"));
+        //if (dry) lines.add(text("dry"));
         if (!spread.isEmpty()) lines.add(text("spread." + direction(spread)));
         if (!fruit.isEmpty()) lines.add(text("fruit." + direction(fruit)));
         if (varies) lines.add(text("other"));
         return List.copyOf(lines);
     }
 
-    private static void minimum(MutableComponent line, String key, int value) {
+    private static void range(MutableComponent line, String key, ConditionSet.Requirement requirement) {
+        var min = requirement.minimum();
+        var max = requirement.maximum();
+        if (min == null && max == null) return;
         if (!line.getSiblings().isEmpty()) line.append("  ·  ");
-        line.append(text(key, value));
+        if (min != null && max != null) line.append(text(key + ".between", min, max));
+        else if (max != null) line.append(text(key + ".at_most", max));
+        else line.append(text(key, min));
     }
 
     private static String direction(Set<BlockPos> offsets) {

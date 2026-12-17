@@ -60,7 +60,8 @@ public record Yielding(
     private static <T extends Comparable<T>> BlockState apply(
             BlockState state, Property<T> property, String value) {
         if (property == null) throw new JsonSyntaxException("Unknown property on " + state);
-        return state.setValue(property, property.getValue(value).orElseThrow());
+        return state.setValue(property, property.getValue(value).orElseThrow(() ->
+                new JsonSyntaxException("Invalid value '" + value + "' for property '" + property.getName() + "' on " + state)));
     }
 
     private BlockState target(BlockPos pos, TrellisBlockEntity trellisBlockEntity) {

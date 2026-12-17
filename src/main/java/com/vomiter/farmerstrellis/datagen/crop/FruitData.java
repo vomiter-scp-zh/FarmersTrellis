@@ -1,6 +1,7 @@
 package com.vomiter.farmerstrellis.datagen.crop;
 
 import net.minecraft.data.PackOutput;
+import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
 
 import java.util.List;
 
@@ -15,6 +16,6 @@ public final class FruitData extends DefinitionProvider<FruitData.Definition> {
     @Override
     protected void build() {
         add("tomato", new Definition("farmerstrellis:blocks/tomato",
-                List.of("farmersdelight:tomato"), true, null));
+                List.of("farmersdelight:tomato"), true, null), new ModLoadedCondition("farmersdelight"));
     }
 }

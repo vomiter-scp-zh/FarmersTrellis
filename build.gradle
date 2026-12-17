@@ -7,6 +7,7 @@ group = mod_group_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft {
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
     mappings channel: mapping_channel, version: mapping_version
     runs {
         configureEach {

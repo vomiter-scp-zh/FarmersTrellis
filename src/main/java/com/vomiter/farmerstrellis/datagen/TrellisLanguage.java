@@ -14,7 +14,7 @@ final class TrellisLanguage extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
-        add("block.farmerstrellis.trellis", traditionalChinese ? "木製棚架" : "Wooden Trellis");
+        add("block.farmerstrellis.trellis", traditionalChinese ? "棚架" : "Trellis");
         add("block.farmerstrellis.dynamic_fruit", traditionalChinese ? "棚架果實" : "Trellis Fruit");
         add("block.farmerstrellis.pumpkin", traditionalChinese ? "南瓜" : "Pumpkin");
         add("block.farmerstrellis.glow_berries", traditionalChinese ? "螢光莓" : "Glow Berries");
@@ -36,13 +36,18 @@ final class TrellisLanguage extends LanguageProvider {
         add("error.farmerstrellis.conflicting_crops", traditionalChinese
                 ? "無法種植「%1$s」。這個種子同時符合多種作物：%2$s。"
                 : "Cannot plant %1$s. Multiple crops match this seed: %2$s.");
+        add("jei.farmerstrellis.category.trellis", traditionalChinese? "棚架作物": "Trellis Crop");
         add("jei.farmerstrellis.dry", traditionalChinese ? "棚架本身不可含水。" : "The trellis is not waterlogged.");
         add("jei.farmerstrellis.fruit.all", traditionalChinese ? "果實可在任一空面生長。" : "Fruit grows on any free face.");
         add("jei.farmerstrellis.fruit.custom", traditionalChinese ? "請預留果實生長空間。" : "Leave room for fruit to grow.");
         add("jei.farmerstrellis.fruit.down", traditionalChinese ? "棚架下方或側面需留空間供果實生長。" : "Leave space below or beside the trellis for fruit.");
         add("jei.farmerstrellis.fruit.up", traditionalChinese ? "果實可在棚架上方或側面生長。" : "Fruit grows above or beside the trellis.");
         add("jei.farmerstrellis.light", traditionalChinese ? "光照至少 %s" : "Light level is at least %s");
+        add("jei.farmerstrellis.light.at_most", traditionalChinese ? "光照至多 %s" : "Light level is at most %s");
+        add("jei.farmerstrellis.light.between", traditionalChinese ? "光照介於 %1$s 至 %2$s" : "Light level is between %1$s and %2$s");
         add("jei.farmerstrellis.moisture", traditionalChinese ? "水分至少 %s" : "Moisture is at least %s");
+        add("jei.farmerstrellis.moisture.at_most", traditionalChinese ? "水分至多 %s" : "Moisture is at most %s");
+        add("jei.farmerstrellis.moisture.between", traditionalChinese ? "水分介於 %1$s 至 %2$s" : "Moisture is between %1$s and %2$s");
         add("jei.farmerstrellis.more", traditionalChinese ? "查看完整說明……" : "Hover for details…");
         add("jei.farmerstrellis.other", traditionalChinese ? "還有其他生長條件。" : "Other conditions may apply.");
         add("jei.farmerstrellis.spread.all", traditionalChinese ? "可朝六個方向蔓延。" : "Spreads in all six directions.");

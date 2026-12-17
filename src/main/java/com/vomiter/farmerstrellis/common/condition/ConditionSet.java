@@ -12,7 +12,7 @@ import java.util.List;
 /** Runtime predicates and their display metadata are decoded at the same loading boundary. */
 public record ConditionSet(List<LootItemCondition> conditions, List<Requirement> requirements) {
     public enum Kind { LIGHT, MOISTURE, DRY, OTHER }
-    public record Requirement(Kind kind, Integer minimum) {}
+    public record Requirement(Kind kind, Integer minimum, Integer maximum) {}
 
     public ConditionSet {
         conditions = List.copyOf(conditions);
@@ -21,9 +21,9 @@ public record ConditionSet(List<LootItemCondition> conditions, List<Requirement>
 
     public static ConditionSet defaults() {
         return new ConditionSet(TrellisConditions.defaults(), List.of(
-                new Requirement(Kind.LIGHT, 9),
-                new Requirement(Kind.MOISTURE, 7),
-                new Requirement(Kind.DRY, null)));
+                new Requirement(Kind.LIGHT, 9, null),
+                new Requirement(Kind.MOISTURE, 7, null),
+                new Requirement(Kind.DRY, null, null)));
     }
 
     public static ConditionSet parse(JsonElement json) {
@@ -42,27 +42,26 @@ public record ConditionSet(List<LootItemCondition> conditions, List<Requirement>
             }
             if (!offset && predicate.size() == 1 && predicate.get("light") instanceof JsonObject light) {
                 if (light.size() == 1 && light.has("light")) {
-                    return minimum(Kind.LIGHT, light.get("light"));
+                    return range(Kind.LIGHT, light.get("light"));
                 }
             }
         }
         if (type.equals("farmerstrellis:moisture")) {
-            return minimum(Kind.MOISTURE, json.get("moisture"));
+            return range(Kind.MOISTURE, json.get("moisture"));
         }
         if (type.equals("minecraft:block_state_property") && json.has("block") && json.get("properties") instanceof JsonObject properties
                 && json.get("block").getAsString().equals("farmerstrellis:trellis")) {
             if (properties.size() == 1 && properties.has("waterlogged")
                     && properties.get("waterlogged").isJsonPrimitive()
                     && properties.get("waterlogged").getAsString().equals("false")) {
-                return new Requirement(Kind.DRY, null);
+                return new Requirement(Kind.DRY, null, null);
             }
         }
-        return new Requirement(Kind.OTHER, null);
+        return new Requirement(Kind.OTHER, null, null);
     }
 
-    private static Requirement minimum(Kind kind, JsonElement json) {
+    private static Requirement range(Kind kind, JsonElement json) {
         var range = MinMaxBounds.Ints.fromJson(json);
-        return range.getMin() != null && range.getMax() == null
-                ? new Requirement(kind, range.getMin()) : new Requirement(Kind.OTHER, null);
+        return new Requirement(kind, range.getMin(), range.getMax());
     }
 }

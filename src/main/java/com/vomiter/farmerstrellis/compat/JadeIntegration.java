@@ -45,7 +45,7 @@ public class JadeIntegration implements IWailaPlugin {
                 boolean waterOptimal = true;
                 boolean lightOptimal = true;
 
-                if (accessor.getLevel() instanceof ServerLevel serverLevel && definition.conditionSet() != null){
+                if (accessor.getLevel() instanceof ServerLevel serverLevel && definition != null && definition.conditionSet() != null){
                     for (int i = 0; i < definition.conditionSet().conditions().size(); i++) {
                         var condition = definition.conditionSet().conditions().get(i);
                         var kind = definition.conditionSet().requirements().get(i).kind();

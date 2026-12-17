@@ -1,6 +1,8 @@
 package com.vomiter.farmerstrellis.datagen.crop;
 
 import net.minecraft.data.PackOutput;
+import net.minecraftforge.common.crafting.conditions.ICondition;
+import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
 import com.vomiter.farmerstrellis.common.condition.TrellisConditions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -31,7 +33,7 @@ public final class CropData extends DefinitionProvider<CropDefinition> {
             fruit(fruit, "minecraft:" + fruit + "_seeds", 5, 2,
                     Fruit.block("farmerstrellis:" + fruit), 1, 3);
         fruit("tomato", "farmersdelight:tomato_seeds", 6, 3,
-                Fruit.dynamic("farmerstrellis:tomato"), 2, null);
+                Fruit.dynamic("farmerstrellis:tomato"), 2, null, new ModLoadedCondition("farmersdelight"));
         var berries = new Yielding(1, Fruit.block("farmerstrellis:glow_berries"), null);
         add("glow_berries", new CropDefinition(new Seed("minecraft:glow_berries"),
                 stages(4, 2, DOWN, null, berries), TrellisConditions.notWaterLogged()));
@@ -51,9 +53,9 @@ public final class CropData extends DefinitionProvider<CropDefinition> {
     }
 
     private void fruit(String name, String seed, int count, int spreadFrom,
-            Fruit fruit, int limit, Integer resultStage) {
+            Fruit fruit, int limit, Integer resultStage, ICondition... conditions) {
         add(name, new CropDefinition(new Seed(seed),
-                stages(count, spreadFrom, UP, null, new Yielding(limit, fruit, resultStage)), TrellisConditions.defaults()));
+                stages(count, spreadFrom, UP, null, new Yielding(limit, fruit, resultStage)), TrellisConditions.defaults()), conditions);
     }
 
     private LinkedHashMap<String, List<Behavior>> stages(int count, int spreadFrom,

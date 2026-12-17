@@ -17,6 +17,8 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.crafting.CraftingHelper;
+import net.minecraftforge.common.crafting.conditions.ICondition;
 import net.minecraftforge.event.*;
 
 import java.util.*;
@@ -49,6 +51,7 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
     public final Map<ResourceLocation, Crop> crops = Collections.unmodifiableMap(loadedCrops);
     public final Map<ResourceLocation, Fruit> fruits = Collections.unmodifiableMap(loadedFruits);
     private LootDataResolver lootData;
+    private ICondition.IContext conditionContext = ICondition.IContext.EMPTY;
 
     public List<ItemStack> fruitItems(ResourceLocation id) {
         var fruit = fruits.get(id);
@@ -62,6 +65,7 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
 
     private static void registerLoader(AddReloadListenerEvent event) {
         SERVER.lootData = event.getServerResources().getLootData();
+        SERVER.conditionContext = event.getConditionContext();
         event.addListener(SERVER);
     }
 
@@ -99,6 +103,8 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
                     source = "data/" + key.getNamespace() + "/" + folder + "/" + key.getPath() + ".json";
                     var json = GsonHelper.convertToJsonObject(entry.getValue(), "definition");
                     if (!GsonHelper.getAsBoolean(json, "enabled", true)) continue;
+                    // Client snapshots already contain only server-accepted definitions.
+                    if (this != CLIENT && !CraftingHelper.processConditions(json, "forge:conditions", conditionContext)) continue;
                     if (folder.equals("trellis_fruit")) loadedFruits.put(key, parseFruit(json));
                     else loadedCrops.put(key, parse(json, source));
                     valid.add(entry.getKey(), json);
