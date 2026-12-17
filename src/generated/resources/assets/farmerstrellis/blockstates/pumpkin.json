@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "pedicle=down": {
+      "model": "farmerstrellis:block/pumpkin"
+    },
+    "pedicle=east": {
+      "model": "farmerstrellis:block/pumpkin_side",
+      "y": 90
+    },
+    "pedicle=north": {
+      "model": "farmerstrellis:block/pumpkin_side"
+    },
+    "pedicle=south": {
+      "model": "farmerstrellis:block/pumpkin_side",
+      "y": 180
+    },
+    "pedicle=up": {
+      "model": "farmerstrellis:block/pumpkin"
+    },
+    "pedicle=west": {
+      "model": "farmerstrellis:block/pumpkin_side",
+      "y": 270
+    }
+  }
+}

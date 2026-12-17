@@ -1,0 +1,136 @@
+{
+  "default_conditions": [
+    {
+      "condition": "minecraft:location_check",
+      "predicate": {
+        "light": {
+          "light": {
+            "min": 9
+          }
+        }
+      }
+    },
+    {
+      "condition": "farmerstrellis:moisture",
+      "moisture": {
+        "min": 7
+      }
+    },
+    {
+      "block": "farmerstrellis:trellis",
+      "condition": "minecraft:block_state_property",
+      "properties": {
+        "waterlogged": "false"
+      }
+    }
+  ],
+  "seed": {
+    "item": "farmersdelight:tomato_seeds"
+  },
+  "stages": {
+    "0": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:aging",
+        "weight": 5
+      }
+    ],
+    "1": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:aging",
+        "weight": 5
+      }
+    ],
+    "2": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:aging",
+        "weight": 5
+      }
+    ],
+    "3": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:aging",
+        "weight": 5
+      },
+      {
+        "type": "farmerstrellis:spreading",
+        "allowed_directions": [
+          "up",
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "weight": 1
+      }
+    ],
+    "4": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:aging",
+        "weight": 5
+      },
+      {
+        "type": "farmerstrellis:spreading",
+        "allowed_directions": [
+          "up",
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "weight": 1
+      }
+    ],
+    "5": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:spreading",
+        "allowed_directions": [
+          "up",
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "weight": 1
+      },
+      {
+        "type": "farmerstrellis:yielding",
+        "allowed_directions": [
+          "down",
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "fruit": {
+          "dynamic": "farmerstrellis:tomato"
+        },
+        "max_fruits": 2,
+        "weight": 5
+      }
+    ]
+  }
+}

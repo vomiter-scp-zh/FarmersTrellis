@@ -1,0 +1,47 @@
+{
+  "stages": {
+    "0": [
+      {
+        "model": "farmerstrellis:block/trellis/rose_bush/0",
+        "weight": 1,
+        "y": 0
+      }
+    ],
+    "1": [
+      {
+        "model": "farmerstrellis:block/trellis/rose_bush/1",
+        "weight": 1,
+        "y": 0
+      }
+    ],
+    "2": [
+      {
+        "model": "farmerstrellis:block/trellis/rose_bush/2",
+        "weight": 1,
+        "y": 0
+      }
+    ],
+    "3": [
+      {
+        "model": "farmerstrellis:block/trellis/rose_bush/3",
+        "weight": 1,
+        "y": 0
+      },
+      {
+        "model": "farmerstrellis:block/trellis/rose_bush/3",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "farmerstrellis:block/trellis/rose_bush/3",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "farmerstrellis:block/trellis/rose_bush/3",
+        "weight": 1,
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "pedicle=down": {
+      "model": "farmerstrellis:block/melon"
+    },
+    "pedicle=east": {
+      "model": "farmerstrellis:block/melon_side",
+      "y": 90
+    },
+    "pedicle=north": {
+      "model": "farmerstrellis:block/melon_side"
+    },
+    "pedicle=south": {
+      "model": "farmerstrellis:block/melon_side",
+      "y": 180
+    },
+    "pedicle=up": {
+      "model": "farmerstrellis:block/melon"
+    },
+    "pedicle=west": {
+      "model": "farmerstrellis:block/melon_side",
+      "y": 270
+    }
+  }
+}

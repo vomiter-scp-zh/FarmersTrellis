@@ -1,0 +1,74 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '6.0.36'
+}
+
+version = mod_version
+group = mod_group_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'info'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            property 'mixin.debug.export', 'true'
+        }
+        client {}
+        server { args '--nogui' }
+        data {
+            workingDirectory project.file('run')
+            property 'mixin.env.disable',        'true'
+            property 'mixin.env.ignoreRequired', 'true'
+            property 'mixin.env.disableRefMap',  'true'
+
+            args '--mod', mod_id,
+                    '--all',
+                    '--output', file('src/generated/resources/'),
+                    '--existing', file('src/main/resources/')
+
+            mods { "${mod_id}" { source sourceSets.main } }
+        }
+
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+tasks.named('processResources', ProcessResources).configure {
+    def metadata = [
+        minecraft_version_range: minecraft_version_range,
+        forge_version_range: forge_version_range,
+        loader_version_range: loader_version_range,
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_license: mod_license,
+        mod_version: mod_version,
+        mod_authors: mod_authors,
+        mod_description: mod_description
+    ]
+    inputs.properties metadata
+    filteringCharset = 'UTF-8'
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand metadata
+    }
+}
+
+repositories {
+    maven { url 'https://www.cursemaven.com'; content { includeGroup 'curse.maven' } }
+}
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar.finalizedBy('reobfJar')
+dependencies {
+    compileOnly fg.deobf('curse.maven:jade-324717:6855440')
+    compileOnly fg.deobf('curse.maven:jei-238222:6600311')
+    runtimeOnly fg.deobf('curse.maven:farmers-delight-398521:6917255')
+    runtimeOnly fg.deobf('curse.maven:jade-324717:6855440')
+    runtimeOnly fg.deobf('curse.maven:jei-238222:6600311')
+}

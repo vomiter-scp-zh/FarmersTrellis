@@ -1,0 +1,6 @@
+{
+  "parent": "farmerstrellis:block/vine_crop",
+  "textures": {
+    "crop": "farmerstrellis:block/jungle_vine_0"
+  }
+}

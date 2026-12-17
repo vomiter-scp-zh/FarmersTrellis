@@ -1,0 +1,7 @@
+{
+  "display_drops": [
+    "farmersdelight:tomato"
+  ],
+  "loot_table": "farmerstrellis:blocks/tomato",
+  "right_click_harvest": true
+}

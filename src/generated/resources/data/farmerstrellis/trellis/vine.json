@@ -1,0 +1,79 @@
+{
+  "default_conditions": [
+    {
+      "block": "farmerstrellis:trellis",
+      "condition": "minecraft:block_state_property",
+      "properties": {
+        "waterlogged": "false"
+      }
+    }
+  ],
+  "seed": {
+    "item": "minecraft:vine"
+  },
+  "stages": {
+    "0": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:aging",
+        "weight": 5
+      }
+    ],
+    "1": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:aging",
+        "weight": 5
+      }
+    ],
+    "2": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:aging",
+        "mature_item": {
+          "item": "minecraft:vine"
+        },
+        "weight": 5
+      },
+      {
+        "type": "farmerstrellis:spreading",
+        "allowed_directions": [
+          "up",
+          "down",
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "weight": 1
+      }
+    ],
+    "3": [
+      {
+        "type": "farmerstrellis:noop",
+        "weight": 3
+      },
+      {
+        "type": "farmerstrellis:spreading",
+        "allowed_directions": [
+          "up",
+          "down",
+          "north",
+          "south",
+          "east",
+          "west"
+        ],
+        "weight": 1
+      }
+    ]
+  }
+}

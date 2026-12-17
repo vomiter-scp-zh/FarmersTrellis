@@ -1,0 +1,39 @@
+{
+  "stages": {
+    "0": [
+      {
+        "model": "farmerstrellis:block/trellis/pumpkin/0",
+        "weight": 1,
+        "y": 0
+      }
+    ],
+    "1": [
+      {
+        "model": "farmerstrellis:block/trellis/pumpkin/1",
+        "weight": 1,
+        "y": 0
+      }
+    ],
+    "2": [
+      {
+        "model": "farmerstrellis:block/trellis/pumpkin/2",
+        "weight": 1,
+        "y": 0
+      }
+    ],
+    "3": [
+      {
+        "model": "farmerstrellis:block/trellis/pumpkin/3",
+        "weight": 1,
+        "y": 0
+      }
+    ],
+    "4": [
+      {
+        "model": "farmerstrellis:block/trellis/pumpkin/4",
+        "weight": 1,
+        "y": 0
+      }
+    ]
+  }
+}

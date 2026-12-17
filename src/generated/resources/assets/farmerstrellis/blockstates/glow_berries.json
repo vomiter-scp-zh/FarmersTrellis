@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "pedicle=down": {
+      "model": "farmerstrellis:block/glow_berries"
+    },
+    "pedicle=east": {
+      "model": "farmerstrellis:block/glow_berries_side",
+      "y": 90
+    },
+    "pedicle=north": {
+      "model": "farmerstrellis:block/glow_berries_side"
+    },
+    "pedicle=south": {
+      "model": "farmerstrellis:block/glow_berries_side",
+      "y": 180
+    },
+    "pedicle=up": {
+      "model": "farmerstrellis:block/glow_berries"
+    },
+    "pedicle=west": {
+      "model": "farmerstrellis:block/glow_berries_side",
+      "y": 270
+    }
+  }
+}
