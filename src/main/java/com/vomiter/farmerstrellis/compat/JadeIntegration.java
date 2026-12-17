@@ -11,10 +11,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import org.checkerframework.checker.units.qual.C;
 import snownee.jade.api.*;
 import snownee.jade.api.config.IPluginConfig;
+
+import java.util.EnumSet;
 
 @WailaPlugin
 public class JadeIntegration implements IWailaPlugin {
@@ -41,27 +41,33 @@ public class JadeIntegration implements IWailaPlugin {
                 tag.putInt("Max", definition == null ? trellisBlockEntity.stage() : definition.max());
                 tag.putInt("Water", trellisBlockEntity.moisture());
                 tag.putInt("Light", accessor.getLevel().getMaxLocalRawBrightness(trellisBlockEntity.getBlockPos()));
-                boolean optimal = true;
-                boolean waterOptimal = true;
-                boolean lightOptimal = true;
+                int actionCount = 0;
+                int blockedCount = 0;
+                int moistureBlockedCount = 0;
+                int lightBlockedCount = 0;
+                if (accessor.getLevel() instanceof ServerLevel serverLevel && definition != null) {
+                    int stage = trellisBlockEntity.stage();
+                    var context = TrellisConditions.context(serverLevel, trellisBlockEntity);
+                    for (var rule : definition.stages().get(stage)) {
+                        if (!rule.action().canChangeCrop(stage, definition.max())) continue;
+                        actionCount++;
 
-                if (accessor.getLevel() instanceof ServerLevel serverLevel && definition != null && definition.conditionSet() != null){
-                    for (int i = 0; i < definition.conditionSet().conditions().size(); i++) {
-                        var condition = definition.conditionSet().conditions().get(i);
-                        var kind = definition.conditionSet().requirements().get(i).kind();
-                        if (!condition.test(TrellisConditions.context(serverLevel, trellisBlockEntity))){
-                            optimal = false;
-                            if (kind.equals(ConditionSet.Kind.LIGHT)){
-                                lightOptimal = false;
-                            } else if (kind.equals(ConditionSet.Kind.MOISTURE)) {
-                                waterOptimal = false;
-                            }
+                        var failed = EnumSet.noneOf(ConditionSet.Kind.class);
+                        for (int i = 0; i < rule.conditions().size(); i++) {
+                            if (!rule.conditions().get(i).test(context))
+                                failed.add(rule.requirements().get(i).kind());
                         }
+                        if (failed.isEmpty()) break;
+
+                        blockedCount++;
+                        if (failed.contains(ConditionSet.Kind.MOISTURE)) moistureBlockedCount++;
+                        if (failed.contains(ConditionSet.Kind.LIGHT)) lightBlockedCount++;
                     }
                 }
-                tag.putBoolean("Optimal", optimal);
-                tag.putBoolean("WaterOptimal", waterOptimal);
-                tag.putBoolean("LightOptimal", lightOptimal);
+
+                tag.putBoolean("Optimal", actionCount == 0 || blockedCount < actionCount);
+                tag.putBoolean("WaterOptimal", actionCount == 0 || moistureBlockedCount < actionCount);
+                tag.putBoolean("LightOptimal", actionCount == 0 || lightBlockedCount < actionCount);
             }
         }
 

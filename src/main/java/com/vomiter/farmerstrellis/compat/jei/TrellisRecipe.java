@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public record TrellisRecipe(ResourceLocation id, DataManager.Crop crop, List<ItemStack> products,
-                            List<Component> description, List<FormattedCharSequence> lines,
+                            List<Component> description, List<FormattedCharSequence> lines, boolean hasEnvironment,
                             TrellisPreview preview) {
     public static TrellisRecipe create(ResourceLocation id, DataManager.Crop crop) {
         List<ItemStack> products = new ArrayList<>();
@@ -38,8 +38,8 @@ public record TrellisRecipe(ResourceLocation id, DataManager.Crop crop, List<Ite
         }
         var description = TrellisDescription.describe(id, crop);
         var font = Minecraft.getInstance().font;
-        var lines = description.stream().flatMap(line -> font.split(line, 160).stream()).toList();
-        return new TrellisRecipe(id, crop, List.copyOf(products), description, lines,
+        var lines = description.display().stream().flatMap(line -> font.split(line, 160).stream()).toList();
+        return new TrellisRecipe(id, crop, List.copyOf(products), description.tooltip(), lines, description.hasEnvironment(),
                 new TrellisPreview(id, yields));
     }
 

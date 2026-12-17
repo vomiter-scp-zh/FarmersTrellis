@@ -32,7 +32,7 @@ public record Yielding(
         var fruit = GsonHelper.getAsJsonObject(json, "fruit");
         var key =
                 fruit.has("dynamic")
-                        ? ResourceLocation.parse(fruit.get("dynamic").getAsString())
+                        ? ResourceLocation.parse(GsonHelper.getAsString(fruit, "dynamic"))
                         : null;
         var block =
                 key == null
@@ -43,12 +43,12 @@ public record Yielding(
             throw new JsonSyntaxException("Missing fruit block " + fruit);
         var state = block.defaultBlockState();
         if (fruit.has("properties"))
-            for (var entry : fruit.getAsJsonObject("properties").entrySet())
+            for (var entry : GsonHelper.getAsJsonObject(fruit, "properties").entrySet())
                 state =
                         apply(
                                 state,
                                 block.getStateDefinition().getProperty(entry.getKey()),
-                                entry.getValue().getAsString());
+                                GsonHelper.convertToString(entry.getValue(), "fruit property " + entry.getKey()));
         return new Yielding(
                 json.has("result_stage") ? GsonHelper.getAsInt(json, "result_stage", 0) : null,
                 state,
@@ -84,6 +84,11 @@ public record Yielding(
                 count++;
         }
         return count;
+    }
+
+    @Override
+    public boolean canChangeCrop(int stage, int maxStage) {
+        return limit > 0 && !offsets.isEmpty();
     }
 
     @Override

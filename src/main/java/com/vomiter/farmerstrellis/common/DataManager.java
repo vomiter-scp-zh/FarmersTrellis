@@ -186,8 +186,8 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
         if (rule.action() instanceof Yielding y
                 && y.dynamic() != null
                 && !fruits.containsKey(y.dynamic()))
-            throw new JsonSyntaxException("fruit references unavailable. fruit definition '" + y.dynamic()
-                    + "'; it may be missing, disabled, or rejected during loading");
+            throw new JsonSyntaxException("Unknown fruit definition '" + y.dynamic()
+                    + "' (missing, disabled, or invalid)");
         return rule;
     }
 

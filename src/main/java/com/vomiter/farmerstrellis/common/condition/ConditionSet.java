@@ -11,7 +11,7 @@ import java.util.List;
 
 /** Runtime predicates and their display metadata are decoded at the same loading boundary. */
 public record ConditionSet(List<LootItemCondition> conditions, List<Requirement> requirements) {
-    public enum Kind { LIGHT, MOISTURE, DRY, OTHER }
+    public enum Kind { LIGHT, MOISTURE, DRY, NOT_DRY, OTHER }
     public record Requirement(Kind kind, Integer minimum, Integer maximum) {}
 
     public ConditionSet {
@@ -52,9 +52,10 @@ public record ConditionSet(List<LootItemCondition> conditions, List<Requirement>
         if (type.equals("minecraft:block_state_property") && json.has("block") && json.get("properties") instanceof JsonObject properties
                 && json.get("block").getAsString().equals("farmerstrellis:trellis")) {
             if (properties.size() == 1 && properties.has("waterlogged")
-                    && properties.get("waterlogged").isJsonPrimitive()
-                    && properties.get("waterlogged").getAsString().equals("false")) {
-                return new Requirement(Kind.DRY, null, null);
+                    && properties.get("waterlogged").isJsonPrimitive()) {
+                String waterlogged = properties.get("waterlogged").getAsString();
+                if (waterlogged.equals("false")) return new Requirement(Kind.DRY, null, null);
+                if (waterlogged.equals("true")) return new Requirement(Kind.NOT_DRY, null, null);
             }
         }
         return new Requirement(Kind.OTHER, null, null);

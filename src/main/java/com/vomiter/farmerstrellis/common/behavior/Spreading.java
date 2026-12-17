@@ -21,6 +21,11 @@ public record Spreading(List<BlockPos> offsets, int initialStage, Integer result
     }
 
     @Override
+    public boolean canChangeCrop(int stage, int maxStage) {
+        return !offsets.isEmpty();
+    }
+
+    @Override
     public String warning() {
         return offsets.isEmpty() ? "allowed_directions is empty, so this rule has no targets" : null;
     }

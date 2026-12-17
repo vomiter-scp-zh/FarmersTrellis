@@ -16,7 +16,7 @@ public record Aging(int amount, ItemStack matureItem) implements IActionWithProd
         return new Aging(
                 GsonHelper.getAsInt(json, "amount", 1),
                 json.has("mature_item")
-                        ? ShapedRecipe.itemStackFromJson(json.getAsJsonObject("mature_item"))
+                        ? ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "mature_item"))
                         : ItemStack.EMPTY);
     }
 
@@ -33,6 +33,11 @@ public record Aging(int amount, ItemStack matureItem) implements IActionWithProd
 
     private int nextStage(int stage, int max) {
         return (int) Mth.clamp((long) stage + amount, 0L, (long) max);
+    }
+
+    @Override
+    public boolean canChangeCrop(int stage, int maxStage) {
+        return nextStage(stage, maxStage) != stage;
     }
 
     /** The recoverable item supplied by this action when it changes the growth stage. */

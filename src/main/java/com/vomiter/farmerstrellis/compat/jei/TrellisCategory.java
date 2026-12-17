@@ -58,7 +58,7 @@ public record TrellisCategory(IDrawable icon) implements IRecipeCategory<Trellis
 
     @Override
     public void getTooltip(ITooltipBuilder tooltip, TrellisRecipe recipe, IRecipeSlotsView slots, double x, double y) {
-        if (recipe.lines().size() > 5 && y >= 74 && y < getHeight() && x >= 0 && x < getWidth()) {
+        if ((recipe.hasEnvironment() || recipe.lines().size() > 5) && y >= 74 && y < getHeight() && x >= 0 && x < getWidth()) {
             tooltip.addAll(recipe.description());
         }
     }

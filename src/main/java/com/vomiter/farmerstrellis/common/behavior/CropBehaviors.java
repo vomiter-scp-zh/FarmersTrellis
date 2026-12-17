@@ -21,6 +21,9 @@ public final class CropBehaviors {
     public interface Action {
         boolean run(ServerLevel level, TrellisBlockEntity trellisBlockEntity);
 
+        /** Whether this action can have an effect before checking conditions or the world. */
+        default boolean canChangeCrop(int stage, int maxStage) { return true; }
+
         default void validate(int maxStage) {}
 
         /** Nonfatal loading diagnostic, or null if no warning applies. */
@@ -33,14 +36,25 @@ public final class CropBehaviors {
             boolean bonemeal,
             List<LootItemCondition> conditions,
             Action action,
-            JsonObject json,
             List<ConditionSet.Requirement> requirements) {}
 
     private static final Map<ResourceLocation, Function<JsonObject, Action>> actions = new HashMap<>();
     public static final ResourceLocation NOOP = id("noop");
 
+    private static final Action NOOP_ACTION = new Action() {
+        @Override
+        public boolean run(ServerLevel level, TrellisBlockEntity plant) {
+            return true;
+        }
+
+        @Override
+        public boolean canChangeCrop(int stage, int maxStage) {
+            return false;
+        }
+    };
+
     public static void init() {
-        registerBehavior(NOOP, j -> (level, plant) -> true);
+        registerBehavior(NOOP, j -> NOOP_ACTION);
         registerBehavior(id("aging"), Aging::parse);
         registerBehavior(id("spreading"), Spreading::parse);
         registerBehavior(id("yielding"), Yielding::parse);
@@ -65,7 +79,6 @@ public final class CropBehaviors {
                 GsonHelper.getAsBoolean(json, "bonemeal", true),
                 conditions.conditions(),
                 factory.apply(json),
-                json,
                 conditions.requirements());
     }
 
@@ -102,7 +115,7 @@ public final class CropBehaviors {
             if (!json.has("allowed_directions")) {
                 for (var face : Direction.values()) offsets.add(BlockPos.ZERO.relative(face));
             } else
-                for (var value : json.getAsJsonArray("allowed_directions")) {
+                for (var value : GsonHelper.getAsJsonArray(json, "allowed_directions")) {
                     BlockPos offset;
                     if (value.isJsonArray()) {
                         var vec = value.getAsJsonArray();
@@ -110,11 +123,11 @@ public final class CropBehaviors {
                             throw new JsonSyntaxException("Direction offset must contain exactly three coordinates: " + vec);
                         offset =
                                 new BlockPos(
-                                        vec.get(0).getAsInt(),
-                                        vec.get(1).getAsInt(),
-                                        vec.get(2).getAsInt());
+                                        GsonHelper.convertToInt(vec.get(0), "allowed_directions X offset"),
+                                        GsonHelper.convertToInt(vec.get(1), "allowed_directions Y offset"),
+                                        GsonHelper.convertToInt(vec.get(2), "allowed_directions Z offset"));
                     } else {
-                        var face = Direction.byName(value.getAsString());
+                        var face = Direction.byName(GsonHelper.convertToString(value, "allowed_directions entry"));
                         if (face == null) throw new JsonSyntaxException("Invalid direction " + value);
                         offset = BlockPos.ZERO.relative(face);
                     }

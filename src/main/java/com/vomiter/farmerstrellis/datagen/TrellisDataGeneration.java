@@ -26,6 +26,7 @@ public final class TrellisDataGeneration {
         generator.addProvider(event.includeClient(), new TrellisLanguage(output, "zh_tw"));
         generator.addProvider(event.includeServer(), new TrellisRecipes(output));
         generator.addProvider(event.includeServer(), new TrellisLoot(output));
+        generator.addProvider(event.includeServer(), new TrellisBlockTags(output, lookup, files));
         generator.addProvider(event.includeServer(), new TrellisItemTags(output, lookup, files));
         generator.addProvider(event.includeServer(), new TrellisFluidTags(output, lookup, files));
         generator.addProvider(event.includeServer(), new CropData(output));

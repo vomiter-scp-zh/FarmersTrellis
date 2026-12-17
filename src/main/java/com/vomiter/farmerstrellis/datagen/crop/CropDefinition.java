@@ -5,8 +5,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import java.util.List;
 import java.util.Map;
 
-record CropDefinition(Seed seed, Map<String, List<Behavior>> stages,
-        List<LootItemCondition> defaultConditions) {
+record CropDefinition(Seed seed, Map<String, List<Behavior>> stages, List<LootItemCondition> defaultConditions) {
     record Seed(String item) {}
 
     sealed interface Behavior permits Noop, Aging, Spreading, Yielding {}
