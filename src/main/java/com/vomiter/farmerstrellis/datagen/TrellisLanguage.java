@@ -28,8 +28,7 @@ final class TrellisLanguage extends LanguageProvider {
         addLang("crop", "melon", "西瓜", "Melon");
         addLang("crop", "pumpkin", "南瓜", "Pumpkin");
         addLang("info", "environment", "水分：%s　光照：%s", "Moisture: %s · Light: %s");
-        addLang("info", "bonemeal_requires_dry", "使用骨粉時，棚架不得含水。", "The trellis must not be waterlogged to use bone meal.");
-        addLang("info", "bonemeal_requires_waterlogged", "使用骨粉時，棚架必須含水。", "The trellis must be waterlogged to use bone meal.");
+        addLang("info", "survival_blocked", "目前不符合存活條件，作物將逐步枯萎。", "This crop will wither unless its survival conditions are met.");
         addLang("info", "not_optimal", "目前不符合生長條件。", "Growth conditions aren't met.");
         addLang("info", "bonemeal_not_optimal", "目前不符合骨粉生長條件。", "Bone meal conditions aren't met.");
         addLang("info", "bonemeal_unavailable", "這個階段不能使用骨粉。", "Bone meal has no effect at this stage.");
@@ -44,7 +43,7 @@ final class TrellisLanguage extends LanguageProvider {
         addLang("action", "aging", "生長", "growth");
         addLang("action", "spreading", "蔓延", "spreading");
         addLang("action", "yielding", "結果", "fruit production");
-        addLang("jei", "not_dry", "棚架必須含水。", "The trellis must be waterlogged.");
+        addLang("jei", "survival", "骨粉無法略過作物的存活條件。", "Bone meal cannot bypass crop survival conditions.");
         addLang("jei", "fruit.all", "果實可長在棚架任一側的空位。", "Fruit can grow on any open side of the trellis.");
         addLang("jei", "fruit.custom", "請預留果實生長空間。", "Leave room for fruit to grow.");
         addLang("jei", "fruit.down", "果實可長在棚架下方或旁邊。", "Fruit can grow below or beside the trellis.");

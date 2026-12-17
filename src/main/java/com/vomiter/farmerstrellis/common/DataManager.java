@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 
 import com.vomiter.farmerstrellis.common.behavior.BonemealEffect;
 import com.vomiter.farmerstrellis.common.behavior.Rule;
+import com.vomiter.farmerstrellis.common.block.trellis.TrellisBlockEntity;
 import com.vomiter.farmerstrellis.common.condition.TrellisConditions;
 import com.vomiter.farmerstrellis.common.condition.ConditionSet;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +14,8 @@ import net.minecraft.world.level.storage.loot.LootDataResolver;
 import com.vomiter.farmerstrellis.common.behavior.action.Yielding;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.server.packs.resources.*;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -38,7 +41,14 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
         }
     }
 
-    public record Crop(Ingredient seed, List<List<Rule>> stages, ConditionSet conditionSet) {
+    public record Crop(Ingredient seed, List<List<Rule>> stages, ConditionSet conditionSet,
+                       List<LootItemCondition> survivalConditions) {
+        public boolean canSurvive(ServerLevel level, TrellisBlockEntity trellis) {
+            if (survivalConditions.isEmpty()) return true;
+            var context = TrellisConditions.previewContext(level, trellis, -1);
+            return survivalConditions.stream().allMatch(condition -> condition.test(context));
+        }
+
         public int max() {
             return stages.size() - 1;
         }
@@ -147,6 +157,10 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
         var defaults = json.has("default_conditions")
                 ? ConditionSet.parse(json.get("default_conditions"))
                 : ConditionSet.defaults();
+        var survival = json.has("can_survive")
+                ? TrellisConditions.parse(json.get("can_survive"))
+                : List.of(TrellisConditions.notWaterLogged());
+        if (lootData != null) TrellisConditions.validate(survival, lootData);
         if (stages.size() == 0)
             throw new JsonSyntaxException("stages must contain at least stage '0'");
         for (int i = 0; i < stages.size(); i++) {
@@ -182,7 +196,7 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
             list.add(List.copyOf(rules));
         }
         var seed = Ingredient.fromJson(GsonHelper.getNonNull(json, "seed"));
-        return new Crop(seed, List.copyOf(list), defaults);
+        return new Crop(seed, List.copyOf(list), defaults, survival);
     }
 
     private Rule parseRule(JsonObject behavior, ConditionSet defaults, int maxStage) {

@@ -51,7 +51,6 @@ final class TrellisDescription {
         }
         var levels = Component.empty();
         var compactLevels = Component.empty();
-        boolean notDry = false;
         for (var entry : common) {
             switch (entry.kind()) {
                 case LIGHT -> {
@@ -62,8 +61,6 @@ final class TrellisDescription {
                     range(levels, "moisture", entry);
                     compactRange(compactLevels, "\uD83C\uDF22", entry);
                 }
-                case DRY -> {}
-                case NOT_DRY -> notDry = true;
                 case OTHER -> varies = true;
             }
         }
@@ -72,10 +69,8 @@ final class TrellisDescription {
         if (!fruit.isEmpty()) lines.add(text("fruit." + direction(fruit)));
         if (varies) lines.add(text("other"));
         var tooltip = new ArrayList<>(lines);
-        if (notDry) tooltip.add(text("not_dry"));
-        boolean hasLevels = !compactLevels.getSiblings().isEmpty();
-        if (hasLevels) lines.set(0, compactLevels);
-        boolean hasDetails = hasLevels || notDry;
+        boolean hasDetails = !compactLevels.getSiblings().isEmpty();
+        if (hasDetails) lines.set(0, compactLevels);
         if (hasDetails && lines.isEmpty()) lines.add(text("more"));
         return new Description(List.copyOf(lines), List.copyOf(tooltip), hasDetails);
     }
@@ -88,7 +83,7 @@ final class TrellisDescription {
                 var mode = rule.bonemeal();
                 if (mode == BonemealEffect.NONE || !rule.action().canChangeCrop(stage, crop.max())) continue;
                 usable = true;
-                if (rule.requirements().stream().allMatch(requirement -> requirement.kind().isWaterlogging())) continue;
+                if (rule.conditions().isEmpty()) continue;
                 boolean unrestrictedCustom = mode == BonemealEffect.CUSTOM && rule.bonemealConditions().isEmpty();
                 if (unrestrictedCustom || CropBehaviors.bypassesConditions(rule, ignoreDefault)) actions.add(rule.type());
             }

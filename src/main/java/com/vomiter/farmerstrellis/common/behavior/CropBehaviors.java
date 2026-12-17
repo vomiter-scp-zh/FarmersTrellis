@@ -14,7 +14,6 @@ import com.vomiter.farmerstrellis.common.condition.TrellisConditions;
 import com.vomiter.farmerstrellis.common.condition.ConditionSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
@@ -60,18 +59,8 @@ public final class CropBehaviors {
     public static ConditionSet bonemealConditions(Rule rule, boolean ignoreDefault) {
         if (rule.bonemeal() == BonemealEffect.CUSTOM)
             return new ConditionSet(rule.bonemealConditions(), rule.bonemealRequirements());
-        if (!bypassesConditions(rule, ignoreDefault))
-            return new ConditionSet(rule.conditions(), rule.requirements());
-
-        var conditions = new ArrayList<LootItemCondition>();
-        var requirements = new ArrayList<ConditionSet.Requirement>();
-        for (int i = 0; i < rule.requirements().size(); i++) {
-            var requirement = rule.requirements().get(i);
-            if (!requirement.kind().isWaterlogging()) continue;
-            conditions.add(rule.conditions().get(i));
-            requirements.add(requirement);
-        }
-        return new ConditionSet(conditions, requirements);
+        return bypassesConditions(rule, ignoreDefault)
+                ? ConditionSet.EMPTY : new ConditionSet(rule.conditions(), rule.requirements());
     }
 
     public static boolean attempt(ServerLevel level, TrellisBlockEntity plant, boolean meal) {
@@ -97,7 +86,7 @@ public final class CropBehaviors {
     public static boolean attempt(ServerLevel level, TrellisBlockEntity plant, boolean meal, boolean simulate,
                                   Consumer<BlockPos> followups) {
         var crop = plant.definition();
-        if (crop == null) return false;
+        if (crop == null || !crop.canSurvive(level, plant)) return false;
         int stage = simulate ? plant.stage() : plant.normalizeStage(crop);
         var rules = crop.stages().get(stage);
         if (meal || simulate) {

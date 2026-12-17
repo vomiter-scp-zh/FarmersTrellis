@@ -112,6 +112,10 @@ public class TrellisBlockEntity extends BlockEntity {
 
     public void prune(Direction face) {
         Block.popResourceFromFace(level, worldPosition, face, recoverableItem);
+        clearCrop();
+    }
+
+    void clearCrop() {
         crop = null;
         external.clear();
         stage = 0;

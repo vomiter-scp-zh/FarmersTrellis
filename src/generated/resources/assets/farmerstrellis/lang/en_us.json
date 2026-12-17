@@ -21,11 +21,10 @@
   "crop.farmerstrellis.weeping_vines": "Weeping Vines",
   "error.farmerstrellis.conflicting_crops": "Cannot plant %1$s: it matches more than one trellis crop (%2$s).",
   "info.farmerstrellis.bonemeal_not_optimal": "Bone meal conditions aren't met.",
-  "info.farmerstrellis.bonemeal_requires_dry": "The trellis must not be waterlogged to use bone meal.",
-  "info.farmerstrellis.bonemeal_requires_waterlogged": "The trellis must be waterlogged to use bone meal.",
   "info.farmerstrellis.bonemeal_unavailable": "Bone meal has no effect at this stage.",
   "info.farmerstrellis.environment": "Moisture: %s · Light: %s",
   "info.farmerstrellis.not_optimal": "Growth conditions aren't met.",
+  "info.farmerstrellis.survival_blocked": "This crop will wither unless its survival conditions are met.",
   "jei.farmerstrellis.bonemeal.bypass": "Bone meal speeds up growth and can bypass some growth conditions for %1$s.",
   "jei.farmerstrellis.bonemeal.growth": "Bone meal speeds up growth.",
   "jei.farmerstrellis.bonemeal.separator": ", ",
@@ -40,11 +39,11 @@
   "jei.farmerstrellis.moisture.at_most": "Moisture is at most %s",
   "jei.farmerstrellis.moisture.between": "Moisture is between %1$s and %2$s",
   "jei.farmerstrellis.more": "Hover for details",
-  "jei.farmerstrellis.not_dry": "The trellis must be waterlogged.",
   "jei.farmerstrellis.other": "Other conditions may apply.",
   "jei.farmerstrellis.spread.all": "Spreads in all six directions.",
   "jei.farmerstrellis.spread.custom": "Spreads to nearby trellises.",
   "jei.farmerstrellis.spread.down": "Spreads down and sideways.",
   "jei.farmerstrellis.spread.up": "Spreads up and sideways.",
-  "jei.farmerstrellis.stage": "Growth stage %s of %s"
+  "jei.farmerstrellis.stage": "Growth stage %s of %s",
+  "jei.farmerstrellis.survival": "Bone meal cannot bypass crop survival conditions."
 }

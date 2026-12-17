@@ -21,11 +21,10 @@
   "crop.farmerstrellis.weeping_vines": "垂泣藤",
   "error.farmerstrellis.conflicting_crops": "無法種植 %1$s：同時對應多種棚架作物（%2$s）。",
   "info.farmerstrellis.bonemeal_not_optimal": "目前不符合骨粉生長條件。",
-  "info.farmerstrellis.bonemeal_requires_dry": "使用骨粉時，棚架不得含水。",
-  "info.farmerstrellis.bonemeal_requires_waterlogged": "使用骨粉時，棚架必須含水。",
   "info.farmerstrellis.bonemeal_unavailable": "這個階段不能使用骨粉。",
   "info.farmerstrellis.environment": "水分：%s　光照：%s",
   "info.farmerstrellis.not_optimal": "目前不符合生長條件。",
+  "info.farmerstrellis.survival_blocked": "目前不符合存活條件，作物將逐步枯萎。",
   "jei.farmerstrellis.bonemeal.bypass": "骨粉可以加速成長，並可略過部分生長條件來促進%1$s。",
   "jei.farmerstrellis.bonemeal.growth": "骨粉可以加速成長。",
   "jei.farmerstrellis.bonemeal.separator": "、",
@@ -40,11 +39,11 @@
   "jei.farmerstrellis.moisture.at_most": "水分至多 %s",
   "jei.farmerstrellis.moisture.between": "水分為 %1$s～%2$s",
   "jei.farmerstrellis.more": "將游標移到這裡查看詳情",
-  "jei.farmerstrellis.not_dry": "棚架必須含水。",
   "jei.farmerstrellis.other": "還有其他生長條件。",
   "jei.farmerstrellis.spread.all": "可朝六個方向蔓延。",
   "jei.farmerstrellis.spread.custom": "可蔓延至附近的棚架。",
   "jei.farmerstrellis.spread.down": "可向下及水平蔓延。",
   "jei.farmerstrellis.spread.up": "可向上及水平蔓延。",
-  "jei.farmerstrellis.stage": "生長階段 %s / %s"
+  "jei.farmerstrellis.stage": "生長階段 %s / %s",
+  "jei.farmerstrellis.survival": "骨粉無法略過作物的存活條件。"
 }

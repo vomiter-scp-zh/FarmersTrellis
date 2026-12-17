@@ -63,7 +63,6 @@ public final class TrellisConditions {
         var conditions = new ArrayList<LootItemCondition>();
         conditions.addAll(light());
         conditions.addAll(moisture());
-        conditions.addAll(notWaterLogged());
         return List.copyOf(conditions);
     }
 
@@ -87,18 +86,10 @@ public final class TrellisConditions {
         return List.of(MoistureCondition.moisture(MinMaxBounds.Ints.atLeast(minMoisture)).build());
     }
 
-    public static List<LootItemCondition> notWaterLogged() {
-        return List.of(LootItemBlockStatePropertyCondition.hasBlockStateProperties(TrellisBlocks.TRELLIS.get())
-                        .setProperties(StatePropertiesPredicate.Builder.properties()
-                                .hasProperty(TrellisBlock.WATER, false)).build());
-    }
-
-    public static List<LootItemCondition> withoutLight() {
-        return List.of(
-                MoistureCondition.moisture(MinMaxBounds.Ints.atLeast(7)).build(),
-                LootItemBlockStatePropertyCondition.hasBlockStateProperties(TrellisBlocks.TRELLIS.get())
-                        .setProperties(StatePropertiesPredicate.Builder.properties()
-                                .hasProperty(TrellisBlock.WATER, false)).build());
+    public static LootItemCondition notWaterLogged() {
+        return LootItemBlockStatePropertyCondition.hasBlockStateProperties(TrellisBlocks.TRELLIS.get())
+                .setProperties(StatePropertiesPredicate.Builder.properties()
+                        .hasProperty(TrellisBlock.WATER, false)).build();
     }
 
     public static List<LootItemCondition> parse(JsonElement json) {

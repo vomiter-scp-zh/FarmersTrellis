@@ -113,10 +113,17 @@ public class TrellisBlock extends Block
     }
 
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity && trellisBlockEntity.definition() != null) {
-            TrellisHelpers.Irrigation.refresh(level, trellisBlockEntity);
-            CropBehaviors.attempt(level, trellisBlockEntity, false);
+        if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity plant)) return;
+        var crop = plant.definition();
+        if (crop == null) return;
+        TrellisHelpers.Irrigation.refresh(level, plant);
+        if (!crop.canSurvive(level, plant)) {
+            int stage = plant.stage();
+            if (stage > 0) plant.setStage(stage - 1);
+            else plant.clearCrop();
+            return;
         }
+        CropBehaviors.attempt(level, plant, false);
     }
 
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {

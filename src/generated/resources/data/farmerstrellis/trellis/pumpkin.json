@@ -15,13 +15,6 @@
       "moisture": {
         "min": 7
       }
-    },
-    {
-      "block": "farmerstrellis:trellis",
-      "condition": "minecraft:block_state_property",
-      "properties": {
-        "waterlogged": "false"
-      }
     }
   ],
   "seed": {

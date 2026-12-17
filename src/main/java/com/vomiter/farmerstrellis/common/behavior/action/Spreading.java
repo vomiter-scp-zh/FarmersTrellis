@@ -52,10 +52,11 @@ public record Spreading(List<BlockPos> offsets, int initialStage, Integer result
     }
 
     private boolean spread(ServerLevel level, TrellisBlockEntity plant, boolean simulate, Consumer<BlockPos> followups) {
+        var crop = plant.definition();
         var pos = CropBehaviors.BehaviorTargets.choose(
                 level, plant, offsets,
                 p -> level.getBlockEntity(p) instanceof TrellisBlockEntity child
-                        && child.crop() == null, simulate);
+                        && child.crop() == null && crop.canSurvive(level, child), simulate);
         if (pos == null) return false;
         if (simulate) return true;
         var child = (TrellisBlockEntity) Objects.requireNonNull(level.getBlockEntity(pos));

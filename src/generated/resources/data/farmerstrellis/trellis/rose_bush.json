@@ -1,20 +1,5 @@
 {
-  "default_conditions": [
-    {
-      "block": "farmerstrellis:trellis",
-      "condition": "minecraft:block_state_property",
-      "properties": {
-        "waterlogged": "false"
-      }
-    },
-    {
-      "block": "farmerstrellis:trellis",
-      "condition": "minecraft:block_state_property",
-      "properties": {
-        "waterlogged": "false"
-      }
-    }
-  ],
+  "default_conditions": [],
   "seed": {
     "item": "minecraft:rose_bush"
   },

@@ -50,8 +50,13 @@ public class JadeIntegration implements IWailaPlugin {
                 int blockedCount = 0;
                 int moistureBlockedCount = 0;
                 int lightBlockedCount = 0;
-                int waterloggingBlockedCount = 0;
                 if (accessor.getLevel() instanceof ServerLevel serverLevel && definition != null) {
+                    if (!definition.canSurvive(serverLevel, trellisBlockEntity)) {
+                        tag.putBoolean("SurvivalBlocked", true);
+                        tag.putBoolean("WaterOptimal", true);
+                        tag.putBoolean("LightOptimal", true);
+                        return;
+                    }
                     int stage = trellisBlockEntity.stage();
                     boolean ignoreDefault = meal && TrellisConfig.BONEMEAL_GROWTH_IGNORING_CONDITIONS.get();
                     var rules = definition.stages().get(stage);
@@ -77,16 +82,11 @@ public class JadeIntegration implements IWailaPlugin {
                         blockedCount++;
                         if (failed.contains(ConditionSet.Kind.MOISTURE)) moistureBlockedCount++;
                         if (failed.contains(ConditionSet.Kind.LIGHT)) lightBlockedCount++;
-                        if (failed.contains(ConditionSet.Kind.DRY) || failed.contains(ConditionSet.Kind.NOT_DRY))
-                            waterloggingBlockedCount++;
                     }
                 }
 
                 tag.putBoolean("Bonemeal", meal);
                 tag.putBoolean("BonemealUnavailable", meal && definition != null && actionCount == 0);
-                if (meal && actionCount > 0 && waterloggingBlockedCount == actionCount)
-                    tag.putString("BonemealWaterlogging", trellisBlockEntity.getBlockState().getValue(TrellisBlock.WATER)
-                            ? "dry" : "waterlogged");
                 tag.putBoolean("Optimal", actionCount == 0 || blockedCount < actionCount);
                 tag.putBoolean("WaterOptimal", actionCount == 0 || moistureBlockedCount < actionCount);
                 tag.putBoolean("LightOptimal", actionCount == 0 || lightBlockedCount < actionCount);
@@ -104,11 +104,10 @@ public class JadeIntegration implements IWailaPlugin {
                             "info.farmerstrellis.environment",
                             Component.literal(String.valueOf(tag.getInt("Water"))).withStyle(tag.getBoolean("WaterOptimal")? ChatFormatting.WHITE: ChatFormatting.RED),
                             Component.literal(String.valueOf(tag.getInt("Light"))).withStyle(tag.getBoolean("LightOptimal")? ChatFormatting.WHITE: ChatFormatting.RED)));
-            if (tag.getBoolean("BonemealUnavailable")) {
+            if (tag.getBoolean("SurvivalBlocked")) {
+                tip.add(Component.translatable("info.farmerstrellis.survival_blocked").withStyle(ChatFormatting.RED));
+            } else if (tag.getBoolean("BonemealUnavailable")) {
                 tip.add(Component.translatable("info.farmerstrellis.bonemeal_unavailable").withStyle(ChatFormatting.RED));
-            } else if (tag.contains("BonemealWaterlogging")) {
-                tip.add(Component.translatable("info.farmerstrellis.bonemeal_requires_" + tag.getString("BonemealWaterlogging"))
-                        .withStyle(ChatFormatting.RED));
             } else if (!tag.getBoolean("Optimal")) {
                 String message = tag.getBoolean("Bonemeal")
                         ? "info.farmerstrellis.bonemeal_not_optimal" : "info.farmerstrellis.not_optimal";

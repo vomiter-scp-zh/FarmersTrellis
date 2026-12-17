@@ -4,7 +4,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraftforge.common.crafting.conditions.ICondition;
 import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
 import com.vomiter.farmerstrellis.common.condition.TrellisConditions;
-import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -24,11 +23,8 @@ public final class CropData extends DefinitionProvider<CropDefinition> {
 
     @Override
     protected void build() {
-        var flowerCondition = new ArrayList<LootItemCondition>();
-        flowerCondition.addAll(TrellisConditions.notWaterLogged());
-        flowerCondition.addAll(TrellisConditions.notWaterLogged());
         for (String flower : List.of("rose_bush", "peony", "sunflower", "lilac"))
-            plant(flower, "minecraft:" + flower, 4, 2, UP, flowerCondition);
+            plant(flower, "minecraft:" + flower, 4, 2, UP);
         for (String fruit : List.of("melon", "pumpkin"))
             fruit(fruit, "minecraft:" + fruit + "_seeds", 5, 2,
                     Fruit.block("farmerstrellis:" + fruit), 1, 3);
@@ -36,20 +32,16 @@ public final class CropData extends DefinitionProvider<CropDefinition> {
                 Fruit.dynamic("farmerstrellis:tomato"), 2, null, new ModLoadedCondition("farmersdelight"));
         var berries = new Yielding(1, Fruit.block("farmerstrellis:glow_berries"), null);
         add("glow_berries", new CropDefinition(new Seed("minecraft:glow_berries"),
-                stages(4, 2, DOWN, null, berries), TrellisConditions.notWaterLogged()));
-        plant("vine", "minecraft:vine", 4, 2, BOTH, TrellisConditions.notWaterLogged());
-        plant("twisting_vines", "minecraft:twisting_vines", 4, 2, UP, TrellisConditions.notWaterLogged());
-        plant("weeping_vines", "minecraft:weeping_vines", 4, 2, DOWN, TrellisConditions.notWaterLogged());
+                stages(4, 2, DOWN, null, berries), List.of()));
+        plant("vine", "minecraft:vine", 4, 2, BOTH);
+        plant("twisting_vines", "minecraft:twisting_vines", 4, 2, UP);
+        plant("weeping_vines", "minecraft:weeping_vines", 4, 2, DOWN);
     }
 
     private void plant(String name, String item, int stageCount, int spreadFrom,
-            List<String> directions, List<LootItemCondition> conditions) {
+            List<String> directions) {
         var seed = new Seed(item);
-        add(name, new CropDefinition(seed,
-                stages(stageCount, spreadFrom, directions, seed, null),
-                conditions
-                )
-        );
+        add(name, new CropDefinition(seed, stages(stageCount, spreadFrom, directions, seed, null), List.of()));
     }
 
     private void fruit(String name, String seed, int count, int spreadFrom,
