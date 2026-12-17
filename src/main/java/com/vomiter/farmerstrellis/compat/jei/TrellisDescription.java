@@ -1,9 +1,12 @@
 package com.vomiter.farmerstrellis.compat.jei;
 
 import com.vomiter.farmerstrellis.common.DataManager;
-import com.vomiter.farmerstrellis.common.behavior.Spreading;
-import com.vomiter.farmerstrellis.common.behavior.Yielding;
+import com.vomiter.farmerstrellis.common.behavior.BonemealEffect;
+import com.vomiter.farmerstrellis.common.behavior.CropBehaviors;
+import com.vomiter.farmerstrellis.common.behavior.action.Spreading;
+import com.vomiter.farmerstrellis.common.behavior.action.Yielding;
 import com.vomiter.farmerstrellis.common.condition.ConditionSet;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -12,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -20,7 +24,7 @@ final class TrellisDescription {
         return Component.translatable("jei.farmerstrellis." + key, args);
     }
 
-    record Description(List<Component> display, List<Component> tooltip, boolean hasEnvironment) {}
+    record Description(List<Component> display, List<Component> tooltip, boolean hasDetails) {}
 
     static Description describe(ResourceLocation id, DataManager.Crop crop) {
         String override = id.toLanguageKey("crop") + ".description";
@@ -71,8 +75,36 @@ final class TrellisDescription {
         if (notDry) tooltip.add(text("not_dry"));
         boolean hasLevels = !compactLevels.getSiblings().isEmpty();
         if (hasLevels) lines.set(0, compactLevels);
-        else if (notDry && lines.isEmpty()) lines.add(text("more"));
-        return new Description(List.copyOf(lines), List.copyOf(tooltip), hasLevels || notDry);
+        boolean hasDetails = hasLevels || notDry;
+        if (hasDetails && lines.isEmpty()) lines.add(text("more"));
+        return new Description(List.copyOf(lines), List.copyOf(tooltip), hasDetails);
+    }
+
+    static List<Component> bonemealText(DataManager.Crop crop, boolean ignoreDefault) {
+        Set<ResourceLocation> actions = new LinkedHashSet<>();
+        boolean usable = false;
+        for (int stage = 0; stage <= crop.max(); stage++) {
+            for (var rule : crop.stages().get(stage)) {
+                var mode = rule.bonemeal();
+                if (mode == BonemealEffect.NONE || !rule.action().canChangeCrop(stage, crop.max())) continue;
+                usable = true;
+                if (rule.requirements().stream().allMatch(requirement -> requirement.kind().isWaterlogging())) continue;
+                boolean unrestrictedCustom = mode == BonemealEffect.CUSTOM && rule.bonemealConditions().isEmpty();
+                if (unrestrictedCustom || CropBehaviors.bypassesConditions(rule, ignoreDefault)) actions.add(rule.type());
+            }
+        }
+        return usable ? bonemealLine(actions) : List.of();
+    }
+
+    private static List<Component> bonemealLine(Set<ResourceLocation> actions) {
+        if (actions.isEmpty()) return List.of(text("bonemeal.growth"));
+        var list = Component.empty();
+        for (var type : actions) {
+            if (!list.getSiblings().isEmpty()) list.append(text("bonemeal.separator"));
+            list.append(Component.translatableWithFallback(type.toLanguageKey("action"), type.toString())
+                    .withStyle(ChatFormatting.UNDERLINE));
+        }
+        return List.of(text("bonemeal.bypass", list));
     }
 
     private static void range(MutableComponent line, String key, ConditionSet.Requirement requirement) {

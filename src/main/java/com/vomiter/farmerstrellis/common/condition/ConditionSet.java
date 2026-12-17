@@ -11,7 +11,13 @@ import java.util.List;
 
 /** Runtime predicates and their display metadata are decoded at the same loading boundary. */
 public record ConditionSet(List<LootItemCondition> conditions, List<Requirement> requirements) {
-    public enum Kind { LIGHT, MOISTURE, DRY, NOT_DRY, OTHER }
+    public enum Kind {
+        LIGHT, MOISTURE, DRY, NOT_DRY, OTHER;
+
+        public boolean isWaterlogging() {
+            return this == DRY || this == NOT_DRY;
+        }
+    }
     public record Requirement(Kind kind, Integer minimum, Integer maximum) {}
 
     public ConditionSet {

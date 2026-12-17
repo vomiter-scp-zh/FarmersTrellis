@@ -3,13 +3,14 @@ package com.vomiter.farmerstrellis.common;
 import com.google.gson.*;
 import com.mojang.logging.LogUtils;
 
-import com.vomiter.farmerstrellis.common.behavior.CropBehaviors;
+import com.vomiter.farmerstrellis.common.behavior.BonemealEffect;
+import com.vomiter.farmerstrellis.common.behavior.Rule;
 import com.vomiter.farmerstrellis.common.condition.TrellisConditions;
 import com.vomiter.farmerstrellis.common.condition.ConditionSet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.storage.loot.LootDataResolver;
-import com.vomiter.farmerstrellis.common.behavior.Yielding;
+import com.vomiter.farmerstrellis.common.behavior.action.Yielding;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.*;
@@ -37,7 +38,7 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
         }
     }
 
-    public record Crop(Ingredient seed, List<List<CropBehaviors.Rule>> stages, ConditionSet conditionSet) {
+    public record Crop(Ingredient seed, List<List<Rule>> stages, ConditionSet conditionSet) {
         public int max() {
             return stages.size() - 1;
         }
@@ -142,7 +143,7 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
 
     private Crop parse(JsonObject json, String source) {
         var stages = GsonHelper.getAsJsonObject(json, "stages");
-        var list = new ArrayList<List<CropBehaviors.Rule>>();
+        var list = new ArrayList<List<Rule>>();
         var defaults = json.has("default_conditions")
                 ? ConditionSet.parse(json.get("default_conditions"))
                 : ConditionSet.defaults();
@@ -155,13 +156,20 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
                 throw new JsonSyntaxException("Missing required growth stage '" + path
                         + "'; stage keys must be consecutive starting at 0");
             var behaviors = GsonHelper.getAsJsonArray(stages, stageKey);
-            List<CropBehaviors.Rule> rules = new ArrayList<>();
+            List<Rule> rules = new ArrayList<>();
             long totalWeight = 0;
+            long totalBonemealWeight = 0;
             for (int j = 0; j < behaviors.size(); j++) {
                 var element = behaviors.get(j);
                 String rulePath = path + "[" + j + "]";
-                var rule = parseRule(
-                        GsonHelper.convertToJsonObject(element, "behavior"), defaults, stages.size() - 1);
+                var behavior = GsonHelper.convertToJsonObject(element, "behavior");
+                var rule = parseRule(behavior, defaults, stages.size() - 1);
+                if (rule.bonemeal() != BonemealEffect.NONE) totalBonemealWeight += rule.bonemealWeight();
+                if (totalBonemealWeight > Integer.MAX_VALUE)
+                    throw new JsonSyntaxException(rulePath + ".bonemeal_weight raises total stage bonemeal weight above "
+                            + Integer.MAX_VALUE);
+                if (this != CLIENT && rule.bonemeal() != BonemealEffect.CUSTOM && behavior.has("bonemeal_conditions"))
+                    LogUtils.getLogger().warn("{} at {}: bonemeal_conditions is ignored outside CUSTOM mode", source, rulePath);
                 totalWeight += rule.weight();
                 if (totalWeight > Integer.MAX_VALUE)
                     throw new JsonSyntaxException(rulePath + ".weight raises total stage weight to "
@@ -177,12 +185,15 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
         return new Crop(seed, List.copyOf(list), defaults);
     }
 
-    private CropBehaviors.Rule parseRule(JsonObject behavior, ConditionSet defaults, int maxStage) {
-        var rule = CropBehaviors.parse(behavior, defaults);
+    private Rule parseRule(JsonObject behavior, ConditionSet defaults, int maxStage) {
+        var rule = Rule.parse(behavior, defaults);
         rule.action().validate(maxStage);
         // LootDataManager has applied before this appended reload listener.
         // Client snapshots parse conditions for display, never evaluate them.
-        if (lootData != null) TrellisConditions.validate(rule.conditions(), lootData);
+        if (lootData != null) {
+            TrellisConditions.validate(rule.conditions(), lootData);
+            TrellisConditions.validate(rule.bonemealConditions(), lootData);
+        }
         if (rule.action() instanceof Yielding y
                 && y.dynamic() != null
                 && !fruits.containsKey(y.dynamic()))

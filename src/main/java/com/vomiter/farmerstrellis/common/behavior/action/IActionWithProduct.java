@@ -1,4 +1,4 @@
-package com.vomiter.farmerstrellis.common.behavior;
+package com.vomiter.farmerstrellis.common.behavior.action;
 
 import com.vomiter.farmerstrellis.common.DataManager;
 import net.minecraft.core.BlockPos;
@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /** for recipe viewers */
-public interface IActionWithProduct extends CropBehaviors.Action {
+public interface IActionWithProduct extends IAction {
     record Context(int stage, int maxStage, DataManager data, @Nullable Level level, BlockPos pos) {}
 
     List<ItemStack> getProducts(Context context);

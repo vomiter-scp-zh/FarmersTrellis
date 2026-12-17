@@ -1,10 +1,11 @@
-package com.vomiter.farmerstrellis.common.behavior;
+package com.vomiter.farmerstrellis.common.behavior.action;
 
 import static com.vomiter.farmerstrellis.common.block.fruit.TrellisFruitBlock.PEDICLE;
 
 import com.google.gson.*;
 
 import com.vomiter.farmerstrellis.common.DataManager;
+import com.vomiter.farmerstrellis.common.behavior.CropBehaviors;
 import com.vomiter.farmerstrellis.common.block.fruit.TrellisFruitBlock;
 import com.vomiter.farmerstrellis.common.block.fruit.DynamicTrellisFruitBlock;
 import com.vomiter.farmerstrellis.common.block.trellis.TrellisBlockEntity;
@@ -113,19 +114,20 @@ public record Yielding(
     }
 
     @Override
-    public boolean run(ServerLevel level, TrellisBlockEntity trellisBlockEntity) {
+    public boolean run(ServerLevel level, TrellisBlockEntity trellisBlockEntity, boolean simulate, boolean bonemeal) {
         var key = ForgeRegistries.BLOCKS.getKey(state.getBlock());
         var origin = trellisBlockEntity.getBlockPos();
-        trellisBlockEntity.refreshExternalFruits(level);
+        if (!simulate) trellisBlockEntity.refreshExternalFruits(level);
         boolean attached = state.hasProperty(PEDICLE);
-        if ((attached ? count(level, trellisBlockEntity) : trellisBlockEntity.externalFruitCount(key))
-                >= limit) return false;
+        int fruits = attached ? count(level, trellisBlockEntity)
+                : simulate ? trellisBlockEntity.externalFruitCount(level, key) : trellisBlockEntity.externalFruitCount(key);
+        if (fruits >= limit) return false;
         var pos =
                 CropBehaviors.BehaviorTargets.choose(
                         level,
                         trellisBlockEntity,
                         offsets,
-                        p -> level.isEmptyBlock(p) && target(p, trellisBlockEntity).canSurvive(level, p));
+                        p -> level.isEmptyBlock(p) && target(p, trellisBlockEntity).canSurvive(level, p), simulate);
         if (pos == null) return false;
         var placed = target(pos, trellisBlockEntity);
         if (dynamic != null) {
@@ -133,6 +135,7 @@ public record Yielding(
             if (definition == null) return false;
             placed = placed.setValue(DynamicTrellisFruitBlock.LIGHT, definition.light());
         }
+        if (simulate) return true;
         if (!level.setBlock(pos, placed, 3)) return false;
         if (dynamic != null && level.getBlockEntity(pos) instanceof TrellisFruitBlockEntity f) {
             f.id = dynamic;

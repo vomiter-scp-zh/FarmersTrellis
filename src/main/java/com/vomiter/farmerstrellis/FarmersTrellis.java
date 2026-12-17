@@ -11,7 +11,9 @@ import com.vomiter.farmerstrellis.registry.TrellisBlockEntities;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -25,6 +27,7 @@ public class FarmersTrellis {
 
     public FarmersTrellis() {
         var bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, TrellisConfig.SPEC);
         TrellisBlocks.register(bus);
         TrellisItems.register(bus);
         TrellisBlockEntities.register(bus);

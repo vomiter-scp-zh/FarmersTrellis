@@ -1,5 +1,6 @@
 package com.vomiter.farmerstrellis.common.block.trellis;
 
+import com.vomiter.farmerstrellis.common.behavior.BonemealEffect;
 import com.vomiter.farmerstrellis.common.behavior.CropBehaviors;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.*;
@@ -125,10 +126,13 @@ public class TrellisBlock extends Block
 
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean client) {
         if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity)) return false;
+        if (level instanceof ServerLevel serverLevel)
+            return CropBehaviors.attempt(serverLevel, trellisBlockEntity, true, true);
         var def = trellisBlockEntity.definition();
-        return def != null
-                && def.stages().get(trellisBlockEntity.stage()).stream()
-                        .anyMatch(rule -> rule.bonemeal() && !rule.type().equals(CropBehaviors.NOOP));
+        if (def == null) return false;
+        int stage = trellisBlockEntity.stage();
+        return def.stages().get(stage).stream().anyMatch(rule -> rule.bonemeal() != BonemealEffect.NONE
+                && rule.action().canChangeCrop(stage, def.max()));
     }
 
     public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
@@ -137,9 +141,7 @@ public class TrellisBlock extends Block
 
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         if (level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity) {
-            TrellisHelpers.Irrigation.refresh(level, trellisBlockEntity);
-            int attempts = 2 + random.nextInt(4);
-            for (int i = 0; i < attempts; i++) CropBehaviors.attempt(level, trellisBlockEntity, true);
+            CropBehaviors.applyBonemeal(level, trellisBlockEntity, 2 + random.nextInt(4));
         }
     }
 

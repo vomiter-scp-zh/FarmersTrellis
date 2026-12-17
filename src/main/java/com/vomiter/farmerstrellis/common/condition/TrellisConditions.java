@@ -14,6 +14,7 @@ import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.storage.loot.Deserializers;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootDataResolver;
@@ -121,11 +122,23 @@ public final class TrellisConditions {
     }
 
     public static LootContext context(ServerLevel level, TrellisBlockEntity plant) {
+        return context(level, plant, 0);
+    }
+
+    public static LootContext previewContext(ServerLevel level, TrellisBlockEntity plant, int ruleIndex) {
+        // Repeat the same random predicates during the preflight and execution of a single bone meal use.
+        long key = ((level.getGameTime() * 31 + plant.getBlockPos().asLong()) * 31 + plant.stage()) * 31 + ruleIndex;
+        // Adjacent rule indices otherwise yield correlated first rolls in the loot context's RNG.
+        long seed = RandomSupport.mixStafford13(key);
+        return context(level, plant, seed == 0 ? 1 : seed);
+    }
+
+    private static LootContext context(ServerLevel level, TrellisBlockEntity plant, long seed) {
         var params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(plant.getBlockPos()))
                 .withParameter(LootContextParams.BLOCK_STATE, plant.getBlockState())
                 .withParameter(LootContextParams.BLOCK_ENTITY, plant)
                 .create(PARAMS);
-        return new LootContext.Builder(params).create(null);
+        return new LootContext.Builder(params).withOptionalRandomSeed(seed).create(null);
     }
 }

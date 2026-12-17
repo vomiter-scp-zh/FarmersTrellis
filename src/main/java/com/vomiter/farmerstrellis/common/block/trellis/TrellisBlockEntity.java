@@ -62,6 +62,17 @@ public class TrellisBlockEntity extends BlockEntity {
         })) setChanged();
     }
 
+    public int externalFruitCount(ServerLevel level, ResourceLocation block) {
+        int count = 0;
+        var fruit = ForgeRegistries.BLOCKS.getValue(block);
+        for (var entry : external.entrySet()) {
+            if (!block.equals(entry.getValue())) continue;
+            var at = worldPosition.offset(entry.getKey());
+            if (!level.hasChunkAt(at) || level.getBlockState(at).is(fruit)) count++;
+        }
+        return count;
+    }
+
     public int externalFruitCount(ResourceLocation block) {
         return Collections.frequency(external.values(), block);
     }

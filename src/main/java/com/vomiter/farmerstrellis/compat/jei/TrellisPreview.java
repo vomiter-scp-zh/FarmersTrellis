@@ -3,7 +3,7 @@ package com.vomiter.farmerstrellis.compat.jei;
 import com.vomiter.farmerstrellis.registry.TrellisBlocks;
 import com.mojang.math.Axis;
 import com.vomiter.farmerstrellis.client.TrellisModels;
-import com.vomiter.farmerstrellis.common.behavior.Yielding;
+import com.vomiter.farmerstrellis.common.behavior.action.Yielding;
 import com.vomiter.farmerstrellis.common.block.fruit.TrellisFruitBlock;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;

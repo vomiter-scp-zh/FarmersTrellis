@@ -1,4 +1,4 @@
-package com.vomiter.farmerstrellis.common.behavior;
+package com.vomiter.farmerstrellis.common.behavior.action;
 
 
 import com.google.gson.JsonObject;
@@ -47,11 +47,12 @@ public record Aging(int amount, ItemStack matureItem) implements IActionWithProd
     }
 
     @Override
-    public boolean run(ServerLevel level, TrellisBlockEntity plant) {
+    public boolean run(ServerLevel level, TrellisBlockEntity plant, boolean simulate, boolean bonemeal) {
         int max = plant.definition().max();
         int stage = plant.stage();
         int next = nextStage(stage, max);
         if (stage == next) return false;
+        if (simulate) return true;
         if (!matureItem.isEmpty())
             plant.setRecoverableItem(matureItem.copy());
         plant.setStage(next);
