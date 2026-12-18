@@ -80,7 +80,7 @@ public class TrellisHelpers {
                 var at = pos.relative(face);
                 if (level.hasChunkAt(at)
                         && level.getBlockEntity(at) instanceof TrellisBlockEntity other
-                        && other.crop() != null)
+                        && other.cropId() != null)
                     next = Math.max(next, other.moisture() - 1);
             }
             int before = trellisBlockEntity.moisture();
@@ -91,7 +91,7 @@ public class TrellisHelpers {
                     var at = pos.relative(face);
                     if (level.hasChunkAt(at)
                             && level.getBlockEntity(at) instanceof TrellisBlockEntity other
-                            && other.crop() != null
+                            && other.cropId() != null
                             && other.moisture() < next - 1)
                         level.scheduleTick(
                                 at, TrellisBlocks.TRELLIS.get(), 1 + level.random.nextInt(5));
@@ -106,7 +106,7 @@ public class TrellisHelpers {
             DispenserBlock.registerBehavior(Items.SHEARS, (source, stack) -> {
                 var face = source.getBlockState().getValue(DispenserBlock.FACING);
                 if (source.getLevel().getBlockEntity(source.getPos().relative(face))
-                        instanceof TrellisBlockEntity trellis && trellis.crop() != null)
+                        instanceof TrellisBlockEntity trellis && trellis.cropId() != null)
                     return pruning.dispense(source, stack);
                 return previous.dispense(source, stack);
             });
@@ -116,7 +116,7 @@ public class TrellisHelpers {
             var face = source.getBlockState().getValue(DispenserBlock.FACING);
             var level = source.getLevel();
             if (!(level.getBlockEntity(source.getPos().relative(face)) instanceof TrellisBlockEntity trellisBlockEntity)
-                    || trellisBlockEntity.crop() == null) return super.execute(source, stack);
+                    || trellisBlockEntity.cropId() == null) return super.execute(source, stack);
             trellisBlockEntity.prune(face.getOpposite());
             setSuccess(true);
             if (stack.hurt(1, level.random, null)) {

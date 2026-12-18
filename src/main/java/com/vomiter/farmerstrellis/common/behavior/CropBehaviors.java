@@ -67,25 +67,16 @@ public final class CropBehaviors {
         return attempt(level, plant, meal, false);
     }
 
-    /** Simulation checks whether any rule could succeed without rolling for a rule or changing the world. */
-    public static boolean attempt(ServerLevel level, TrellisBlockEntity plant, boolean meal, boolean simulate) {
-        if (meal && !simulate) return applyBonemeal(level, plant, 1);
-        return attempt(level, plant, meal, simulate, pos -> {});
-    }
-
     public static boolean applyBonemeal(ServerLevel level, TrellisBlockEntity plant, int attempts) {
-        var followups = new Spreading.BonemealFollowups();
         boolean changed = false;
         for (int i = 0; i < attempts; i++) {
-            changed |= attempt(level, plant, true, false, followups);
-            followups.drain(level);
+            changed |= attempt(level, plant, true, false);
         }
         return changed;
     }
 
-    public static boolean attempt(ServerLevel level, TrellisBlockEntity plant, boolean meal, boolean simulate,
-                                  Consumer<BlockPos> followups) {
-        var crop = plant.definition();
+    public static boolean attempt(ServerLevel level, TrellisBlockEntity plant, boolean meal, boolean simulate) {
+        var crop = plant.crop();
         if (crop == null || !crop.canSurvive(level, plant)) return false;
         int stage = simulate ? plant.stage() : plant.normalizeStage(crop);
         var rules = crop.stages().get(stage);
@@ -111,7 +102,7 @@ public final class CropBehaviors {
             int pick = level.random.nextInt(total);
             for (var rule : eligible) {
                 if ((pick -= rule.bonemealWeight()) < 0)
-                    return rule.action().runBonemeal(level, plant, followups);
+                    return rule.action().runBonemeal(level, plant);
             }
             return false;
         }
@@ -168,17 +159,25 @@ public final class CropBehaviors {
         public static BlockPos choose(
                 ServerLevel level, TrellisBlockEntity trellisBlockEntity, List<BlockPos> offsets,
                 Predicate<BlockPos> valid, boolean simulate) {
-            List<BlockPos> candidates = new ArrayList<>();
-            for (var offset : offsets) {
-                var pos = trellisBlockEntity.getBlockPos().offset(offset);
-                if (!level.isOutsideBuildHeight(pos) && level.hasChunkAt(pos) && valid.test(pos)) {
-                    if (simulate) return pos;
-                    candidates.add(pos);
-                }
-            }
+            List<BlockPos> candidates = all(level, trellisBlockEntity, offsets, valid, simulate);
             return candidates.isEmpty()
                     ? null
                     : candidates.get(level.random.nextInt(candidates.size()));
         }
+
+        public static List<BlockPos> all(
+                ServerLevel level, TrellisBlockEntity trellisBlockEntity, List<BlockPos> offsets,
+                Predicate<BlockPos> valid, boolean simulate) {
+            List<BlockPos> candidates = new ArrayList<>();
+            for (var offset : offsets) {
+                var pos = trellisBlockEntity.getBlockPos().offset(offset);
+                if (!level.isOutsideBuildHeight(pos) && level.hasChunkAt(pos) && valid.test(pos)) {
+                    if (simulate) return List.of(pos);
+                    candidates.add(pos);
+                }
+            }
+            return candidates;
+        }
+
     }
 }

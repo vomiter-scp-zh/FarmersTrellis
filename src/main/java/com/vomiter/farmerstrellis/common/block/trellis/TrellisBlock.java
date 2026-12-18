@@ -82,7 +82,7 @@ public class TrellisBlock extends Block
             BlockHitResult hit) {
         var stack = player.getItemInHand(hand);
         if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity)) return InteractionResult.PASS;
-        if (trellisBlockEntity.crop() != null) {
+        if (trellisBlockEntity.cropId() != null) {
             if (!stack.is(TrellisHelpers.TOOLS)) return InteractionResult.PASS;
             TrellisHelpers.prune(level, player, hand, hit, trellisBlockEntity, stack);
         } else {
@@ -114,7 +114,7 @@ public class TrellisBlock extends Block
 
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity plant)) return;
-        var crop = plant.definition();
+        var crop = plant.crop();
         if (crop == null) return;
         TrellisHelpers.Irrigation.refresh(level, plant);
         if (!crop.canSurvive(level, plant)) {
@@ -127,7 +127,7 @@ public class TrellisBlock extends Block
     }
 
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity && trellisBlockEntity.crop() != null)
+        if (level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity && trellisBlockEntity.cropId() != null)
             TrellisHelpers.Irrigation.update(level, trellisBlockEntity, trellisBlockEntity.moisture());
     }
 
@@ -135,7 +135,7 @@ public class TrellisBlock extends Block
         if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity)) return false;
         if (level instanceof ServerLevel serverLevel)
             return CropBehaviors.attempt(serverLevel, trellisBlockEntity, true, true);
-        var def = trellisBlockEntity.definition();
+        var def = trellisBlockEntity.crop();
         if (def == null) return false;
         int stage = trellisBlockEntity.stage();
         return def.stages().get(stage).stream().anyMatch(rule -> rule.bonemeal() != BonemealEffect.NONE
@@ -157,8 +157,8 @@ public class TrellisBlock extends Block
     }
 
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity) || trellisBlockEntity.crop() == null) return 0;
-        var crop = trellisBlockEntity.definition();
+        if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity) || trellisBlockEntity.cropId() == null) return 0;
+        var crop = trellisBlockEntity.crop();
         if (crop == null) return 1;
         return crop.max() == 0 ? 15 : 1 + 14 * trellisBlockEntity.stage() / crop.max();
     }

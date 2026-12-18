@@ -38,9 +38,9 @@ public class JadeIntegration implements IWailaPlugin {
         }
 
         public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
-            if (accessor.getBlockEntity() instanceof TrellisBlockEntity trellisBlockEntity && trellisBlockEntity.crop() != null) {
-                var definition = trellisBlockEntity.definition();
-                tag.putString("Crop", trellisBlockEntity.crop().toLanguageKey("crop"));
+            if (accessor.getBlockEntity() instanceof TrellisBlockEntity trellisBlockEntity && trellisBlockEntity.cropId() != null) {
+                var definition = trellisBlockEntity.crop();
+                tag.putString("Crop", trellisBlockEntity.cropId().toLanguageKey("crop"));
                 tag.putInt("Stage", trellisBlockEntity.stage());
                 tag.putInt("Max", definition == null ? trellisBlockEntity.stage() : definition.max());
                 tag.putInt("Water", trellisBlockEntity.moisture());

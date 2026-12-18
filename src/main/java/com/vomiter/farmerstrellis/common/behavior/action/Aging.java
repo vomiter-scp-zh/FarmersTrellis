@@ -48,7 +48,7 @@ public record Aging(int amount, ItemStack matureItem) implements IActionWithProd
 
     @Override
     public boolean run(ServerLevel level, TrellisBlockEntity plant, boolean simulate, boolean bonemeal) {
-        int max = plant.definition().max();
+        int max = plant.crop().max();
         int stage = plant.stage();
         int next = nextStage(stage, max);
         if (stage == next) return false;

@@ -18,7 +18,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.*;
 
 public class TrellisBlockEntity extends BlockEntity {
-    private ResourceLocation crop;
+    private ResourceLocation cropId;
     private final Map<BlockPos, ResourceLocation> external = new HashMap<>();
     private int stage;
     private int moisture;
@@ -38,12 +38,12 @@ public class TrellisBlockEntity extends BlockEntity {
         super(TrellisBlockEntities.TRELLIS.get(), pos, state);
     }
 
-    public ResourceLocation crop() {
-        return crop;
+    public ResourceLocation cropId() {
+        return cropId;
     }
 
     public int stage() {
-        var def = definition();
+        var def = crop();
         return def == null ? stage : Math.max(0, Math.min(stage, def.max()));
     }
 
@@ -91,9 +91,9 @@ public class TrellisBlockEntity extends BlockEntity {
         setChanged();
     }
 
-    public DataManager.Crop definition() {
-        if (crop == null || level == null) return null;
-        return (level.isClientSide ? DataManager.CLIENT : DataManager.SERVER).crops.get(crop);
+    public DataManager.Crop crop() {
+        if (cropId == null || level == null) return null;
+        return (level.isClientSide ? DataManager.CLIENT : DataManager.SERVER).crops.get(cropId);
     }
 
     public void setStage(int next) {
@@ -102,7 +102,7 @@ public class TrellisBlockEntity extends BlockEntity {
     }
 
     public void plant(ResourceLocation id, int initial, ItemStack item) {
-        crop = id;
+        cropId = id;
         stage = initial;
         recoverableItem = item;
         level.setBlock(worldPosition, getBlockState().setValue(TrellisBlock.OCCUPIED, true), 3);
@@ -116,7 +116,7 @@ public class TrellisBlockEntity extends BlockEntity {
     }
 
     void clearCrop() {
-        crop = null;
+        cropId = null;
         external.clear();
         stage = 0;
         moisture = 0;
@@ -132,8 +132,8 @@ public class TrellisBlockEntity extends BlockEntity {
 
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        if (crop != null) {
-            tag.putString("Crop", crop.toString());
+        if (cropId != null) {
+            tag.putString("Crop", cropId.toString());
             var positions = new CompoundTag();
             external.forEach(
                     (pos, id) -> positions.putString(Long.toString(pos.asLong()), id.toString()));
@@ -153,7 +153,7 @@ public class TrellisBlockEntity extends BlockEntity {
             external.put(
                     BlockPos.of(Long.parseLong(key)),
                     ResourceLocation.parse(positions.getString(key)));
-        crop = tag.contains("Crop") ? ResourceLocation.parse(tag.getString("Crop")) : null;
+        cropId = tag.contains("Crop") ? ResourceLocation.parse(tag.getString("Crop")) : null;
         stage = tag.getInt("Stage");
         moisture = tag.getInt("Moisture");
         recoverableItem = ItemStack.of(tag.getCompound("Recoverable"));
@@ -166,7 +166,7 @@ public class TrellisBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag() {
         var tag = new CompoundTag();
         tag.putInt("Stage", stage);
-        if (crop != null) tag.putString("Crop", crop.toString());
+        if (cropId != null) tag.putString("Crop", cropId.toString());
         return tag;
     }
 
@@ -175,6 +175,6 @@ public class TrellisBlockEntity extends BlockEntity {
     }
 
     public ModelData getModelData() {
-        return ModelData.builder().with(TrellisModels.KEY, new TrellisModels.Visual(crop, stage())).build();
+        return ModelData.builder().with(TrellisModels.KEY, new TrellisModels.Visual(cropId, stage())).build();
     }
 }
