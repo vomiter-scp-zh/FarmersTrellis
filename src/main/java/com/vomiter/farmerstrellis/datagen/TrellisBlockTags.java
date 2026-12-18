@@ -19,5 +19,10 @@ final class TrellisBlockTags extends BlockTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
         tag(BlockTags.CLIMBABLE).add(TrellisBlocks.TRELLIS.get());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(
+                TrellisBlocks.TRELLIS.get(),
+                TrellisBlocks.MELON.get(),
+                TrellisBlocks.PUMPKIN.get()
+        );
     }
 }

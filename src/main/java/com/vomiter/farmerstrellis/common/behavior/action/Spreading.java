@@ -40,45 +40,72 @@ public record Spreading(List<BlockPos> offsets, int initialStage, Integer result
     }
 
     private static ThreadLocal<HashSet<BlockPos>> bonemealApplied = ThreadLocal.withInitial(HashSet::new);
-    private static ThreadLocal<Boolean> isBonemealable = ThreadLocal.withInitial(() -> false);
+    private static ThreadLocal<BlockPos> bonemealablePos = ThreadLocal.withInitial(() -> null);
+    private static ThreadLocal<BlockPos> bonemealStartPos = ThreadLocal.withInitial(() -> null);
 
     @Override
     public boolean run(ServerLevel level, TrellisBlockEntity plant, boolean simulate, boolean bonemeal) {
+        boolean isFirstBonmealedBlock = bonemealApplied.get().isEmpty();
+        if (isFirstBonmealedBlock){
+            bonemealStartPos.set(plant.getBlockPos());
+        }
+        if (isFirstBonmealedBlock && simulate) bonemealablePos.remove();
+
         boolean ordinarySpread = spread(level, plant, simulate);
-        if (ordinarySpread) {
-            isBonemealable.set(true);
+        try{
+            if (ordinarySpread) {
+                return true;
+            }
+            var limitCount = TrellisConfig.BONEMEAL_SPREAD_LIMIT.get();
+            if (bonemeal && bonemealApplied.get().size() <= limitCount)
+                return bonemealRelay(level, plant, simulate);
+            return bonemealablePos.get() != null;
+        }
+        finally {
+            if (plant.getBlockPos() == bonemealStartPos.get()){
+                bonemealApplied.remove();
+                bonemealStartPos.remove();
+            }
+        }
+
+    }
+
+    private boolean bonemealRelay(ServerLevel level, TrellisBlockEntity plant, boolean simulate) {
+        bonemealApplied.get().add(plant.getBlockPos());
+        if (simulate && bonemealablePos.get() != null){
             return true;
         }
-        var limitConfig = TrellisConfig.BONEMEAL_SPREAD_LIMIT.get();
-        var limitCount = (limitConfig * 2 + 1) ^ 3;
-        if (bonemeal && bonemealApplied.get().size() <= limitCount){
-            boolean isFirstBonmealedBlock = bonemealApplied.get().isEmpty();
-            try {
-                bonemealApplied.get().add(plant.getBlockPos());
-                if (isBonemealable.get()){
-                    return true;
-                }
-                if (!isFirstBonmealedBlock){
-                    CropBehaviors.BehaviorTargets.all(
-                            level, plant, offsets,
-                            p -> level.getBlockEntity(p) instanceof TrellisBlockEntity child
-                                    && child.cropId() == plant.cropId() && plant.crop().canSurvive(level, child), simulate)
-                            .forEach(pos -> {
-                                CropBehaviors.attempt(level, (TrellisBlockEntity) level.getBlockEntity(pos), simulate, bonemeal);
-                            });
-                    ;
-                    return false;
-                }
-            }
-            finally {
-                if (isFirstBonmealedBlock){
-                    bonemealApplied.remove();
-                }
+        if (!simulate && bonemealablePos.get()!= null){
+            try{
+                var blockentity = level.getBlockEntity(bonemealablePos.get());
+                bonemealablePos.remove();
+                if (blockentity instanceof TrellisBlockEntity child)
+                    return CropBehaviors.attempt(level, child, true, simulate);
+            } finally {
+                bonemealablePos.remove();
             }
         }
+        if (!simulate) return false;
 
-
-        return spread(level, plant, simulate);
+        var targets = CropBehaviors.BehaviorTargets.all(
+                level, plant, offsets,
+                        p ->
+                                !bonemealApplied.get().contains(p) &&
+                                level.getBlockEntity(p) instanceof TrellisBlockEntity child
+                                && child.cropId() != null
+                                && child.cropId().equals(plant.cropId())
+                                && plant.crop().canSurvive(level, child)
+        );
+        boolean changed = false;
+        for (var pos : targets) {
+            if (bonemealApplied.get().contains(pos)) continue;
+            var child = (TrellisBlockEntity) level.getBlockEntity(pos);
+            if (CropBehaviors.attempt(level, child, true, simulate)) {
+                if (bonemealablePos.get() == null) bonemealablePos.set(pos);
+                return true;
+            }
+        }
+        return changed;
     }
 
     private boolean spread(ServerLevel level, TrellisBlockEntity plant, boolean simulate) {

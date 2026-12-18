@@ -159,20 +159,19 @@ public final class CropBehaviors {
         public static BlockPos choose(
                 ServerLevel level, TrellisBlockEntity trellisBlockEntity, List<BlockPos> offsets,
                 Predicate<BlockPos> valid, boolean simulate) {
-            List<BlockPos> candidates = all(level, trellisBlockEntity, offsets, valid, simulate);
-            return candidates.isEmpty()
-                    ? null
-                    : candidates.get(level.random.nextInt(candidates.size()));
+            List<BlockPos> candidates = all(level, trellisBlockEntity, offsets, valid);
+            if (candidates.isEmpty()) return null;
+            if (candidates.size() == 1) return candidates.get(0);
+            return candidates.get(level.random.nextInt(candidates.size()));
         }
 
         public static List<BlockPos> all(
                 ServerLevel level, TrellisBlockEntity trellisBlockEntity, List<BlockPos> offsets,
-                Predicate<BlockPos> valid, boolean simulate) {
+                Predicate<BlockPos> valid) {
             List<BlockPos> candidates = new ArrayList<>();
             for (var offset : offsets) {
                 var pos = trellisBlockEntity.getBlockPos().offset(offset);
                 if (!level.isOutsideBuildHeight(pos) && level.hasChunkAt(pos) && valid.test(pos)) {
-                    if (simulate) return List.of(pos);
                     candidates.add(pos);
                 }
             }
