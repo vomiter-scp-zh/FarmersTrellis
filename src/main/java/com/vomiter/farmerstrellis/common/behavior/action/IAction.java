@@ -6,10 +6,6 @@ import net.minecraft.server.level.ServerLevel;
 public interface IAction {
     boolean run(ServerLevel level, TrellisBlockEntity trellisBlockEntity, boolean simulate, boolean bonemeal);
 
-    default boolean runBonemeal(ServerLevel level, TrellisBlockEntity plant) {
-        return run(level, plant, false, true);
-    }
-
     /**
      * Whether this action can have an effect before checking conditions or the world.
      */

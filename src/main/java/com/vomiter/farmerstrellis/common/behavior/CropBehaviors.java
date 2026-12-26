@@ -102,7 +102,7 @@ public final class CropBehaviors {
             int pick = level.random.nextInt(total);
             for (var rule : eligible) {
                 if ((pick -= rule.bonemealWeight()) < 0)
-                    return rule.action().runBonemeal(level, plant);
+                    return rule.action().run(level, plant, false, true);
             }
             return false;
         }
