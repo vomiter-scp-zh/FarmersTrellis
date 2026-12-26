@@ -6,13 +6,14 @@ import com.mojang.math.Transformation;
 
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.SimpleBakedModel;
 import net.minecraft.client.resources.model.WeightedBakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraftforge.client.model.QuadTransformers;
+import net.neoforged.neoforge.client.model.QuadTransformers;
 
 import org.joml.Matrix4f;
 
@@ -51,10 +52,10 @@ public record CropVariant(ResourceLocation model, int weight, int y) {
         return new CropVariant(model, weight, y);
     }
 
-    public static BakedModel bake(List<CropVariant> variants, Map<ResourceLocation, BakedModel> models) {
+    public static BakedModel bake(List<CropVariant> variants, Map<ModelResourceLocation, BakedModel> models) {
         var builder = new WeightedBakedModel.Builder();
         for (var variant : variants) {
-            var source = models.get(variant.model());
+            var source = models.get(ModelResourceLocation.standalone(variant.model()));
             if (source != null) builder.add(variant.rotate(source), variant.weight());
         }
         return builder.build();
@@ -72,7 +73,7 @@ public record CropVariant(ResourceLocation model, int weight, int y) {
                 .rotateY((float) Math.toRadians(-y))
                 .translate(-.5f, -.5f, -.5f);
         var transformer = QuadTransformers.applying(new Transformation(transform));
-        // Forge transforms vertex data but leaves the quad's lighting direction unchanged.
+        // NeoForge transforms vertex data but leaves the quad's lighting direction unchanged.
         Function<BakedQuad, BakedQuad> rotateFace = quad -> new BakedQuad(
                 transformer.process(quad).getVertices(), quad.getTintIndex(),
                 rotation.rotate(quad.getDirection()), quad.getSprite(),

@@ -1,14 +1,17 @@
 package com.vomiter.farmerstrellis.datagen.crop;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
+
+import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
 import java.util.List;
 
 public final class FruitData extends DefinitionProvider<FruitData.Definition> {
     record Definition(String lootTable, List<String> displayDrops, boolean rightClickHarvest, Integer light) {}
 
-    public FruitData(PackOutput output) { super(output, "trellis_fruit"); }
+    public FruitData(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) { super(output, lookup, "trellis_fruit"); }
 
     @Override
     public String getName() { return "Farmer's Trellis fruit definitions"; }

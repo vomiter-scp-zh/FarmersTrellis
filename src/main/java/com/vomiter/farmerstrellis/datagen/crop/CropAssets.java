@@ -1,6 +1,9 @@
 package com.vomiter.farmerstrellis.datagen.crop;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+
+import java.util.concurrent.CompletableFuture;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,8 +13,8 @@ public final class CropAssets extends DefinitionProvider<CropAssets.Definition> 
     record Definition(Map<String, List<Variant>> stages) {}
     record Variant(String model, int weight, int y) {}
 
-    public CropAssets(PackOutput output) {
-        super(output, PackOutput.Target.RESOURCE_PACK, "trellis");
+    public CropAssets(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
+        super(output, lookup, PackOutput.Target.RESOURCE_PACK, "trellis");
     }
 
     @Override

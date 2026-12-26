@@ -1,8 +1,11 @@
 package com.vomiter.farmerstrellis.datagen.crop;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
+
+import java.util.concurrent.CompletableFuture;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import com.vomiter.farmerstrellis.common.condition.TrellisConditions;
 
 import java.util.ArrayList;
@@ -16,7 +19,7 @@ public final class CropData extends DefinitionProvider<CropDefinition> {
     static final List<String> DOWN = List.of("down", "north", "south", "east", "west");
     private static final List<String> BOTH = List.of("up", "down", "north", "south", "east", "west");
 
-    public CropData(PackOutput output) { super(output, "trellis"); }
+    public CropData(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) { super(output, lookup, "trellis"); }
 
     @Override
     public String getName() { return "Farmer's Trellis crop definitions"; }

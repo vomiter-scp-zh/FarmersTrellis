@@ -52,8 +52,7 @@ public class TrellisFruitBlock extends Block {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-            InteractionHand hand, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!canRightClickHarvest(level, pos)) return InteractionResult.PASS;
         if (!level.isClientSide) level.destroyBlock(pos, true);
         return InteractionResult.sidedSuccess(level.isClientSide);

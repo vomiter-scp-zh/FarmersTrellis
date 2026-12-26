@@ -2,10 +2,10 @@ package com.vomiter.farmerstrellis.datagen.crop;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import com.vomiter.farmerstrellis.common.condition.TrellisConditions;
 import com.vomiter.farmerstrellis.FarmersTrellis;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -17,16 +17,17 @@ import java.util.concurrent.CompletableFuture;
 
 /** Serializes typed definitions for formats without a built-in provider. */
 abstract class DefinitionProvider<T> implements DataProvider {
-    private static final Gson GSON = TrellisConditions.gson();
+    private final CompletableFuture<HolderLookup.Provider> lookup;
     private final PackOutput.PathProvider paths;
     private final Map<ResourceLocation, T> definitions = new LinkedHashMap<>();
     private final Map<ResourceLocation, ICondition[]> conditions = new LinkedHashMap<>();
 
-    protected DefinitionProvider(PackOutput output, String folder) {
-        this(output, PackOutput.Target.DATA_PACK, folder);
+    protected DefinitionProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, String folder) {
+        this(output, lookup, PackOutput.Target.DATA_PACK, folder);
     }
 
-    protected DefinitionProvider(PackOutput output, PackOutput.Target target, String folder) {
+    protected DefinitionProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, PackOutput.Target target, String folder) {
+        this.lookup = lookup;
         paths = output.createPathProvider(target, folder);
     }
 
@@ -43,15 +44,19 @@ abstract class DefinitionProvider<T> implements DataProvider {
         definitions.clear();
         conditions.clear();
         build();
-        return CompletableFuture.allOf(definitions.entrySet().stream()
-                .map(entry -> DataProvider.saveStable(cache, serialize(entry.getKey(), entry.getValue()),
-                        paths.json(entry.getKey())))
-                .toArray(CompletableFuture[]::new));
+        return lookup.thenCompose(registries -> {
+            Gson gson = TrellisConditions.gson(registries);
+            return CompletableFuture.allOf(definitions.entrySet().stream()
+                    .map(entry -> DataProvider.saveStable(cache,
+                            serialize(registries, gson, entry.getKey(), entry.getValue()),
+                            paths.json(entry.getKey())))
+                    .toArray(CompletableFuture[]::new));
+        });
     }
-    private JsonObject serialize(ResourceLocation id, T definition) {
-        var json = GSON.toJsonTree(definition).getAsJsonObject();
-        var required = conditions.get(id);
-        if (required.length > 0) json.add("forge:conditions", CraftingHelper.serialize(required));
+
+    private JsonObject serialize(HolderLookup.Provider registries, Gson gson, ResourceLocation id, T definition) {
+        var json = gson.toJsonTree(definition).getAsJsonObject();
+        ICondition.writeConditions(registries, json, conditions.get(id));
         return json;
     }
 }

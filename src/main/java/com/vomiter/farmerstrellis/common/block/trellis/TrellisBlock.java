@@ -9,6 +9,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
@@ -43,7 +44,7 @@ public class TrellisBlock extends Block
 
     @Override
     public boolean placeLiquid(LevelAccessor level, BlockPos pos, BlockState state, FluidState fluid) {
-        if (!canPlaceLiquid(level, pos, state, fluid.getType())) return false;
+        if (!canPlaceLiquid(null, level, pos, state, fluid.getType())) return false;
         if (!level.isClientSide()) level.setBlock(pos, state.setValue(WATER, true), 3);
         return true;
     }
@@ -73,31 +74,31 @@ public class TrellisBlock extends Block
         return new TrellisBlockEntity(pos, state);
     }
 
-    public InteractionResult use(
-            BlockState state,
+    @Override
+    protected ItemInteractionResult useItemOn(
+            ItemStack stack, BlockState state,
             Level level,
             BlockPos pos,
             Player player,
             InteractionHand hand,
             BlockHitResult hit) {
-        var stack = player.getItemInHand(hand);
-        if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity)) return InteractionResult.PASS;
+        if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (trellisBlockEntity.cropId() != null) {
-            if (!stack.is(TrellisHelpers.TOOLS)) return InteractionResult.PASS;
+            if (!stack.is(TrellisHelpers.TOOLS)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             TrellisHelpers.prune(level, player, hand, hit, trellisBlockEntity, stack);
         } else {
             var matches = TrellisHelpers.findMatchedCrops(level, stack);
-            if (matches.isEmpty() || stack.isEmpty()) return InteractionResult.PASS;
+            if (matches.isEmpty() || stack.isEmpty()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (matches.size() > 1) {
                 TrellisHelpers.seedConflict(level, player, matches, stack);
-                return InteractionResult.FAIL;
+                return ItemInteractionResult.FAIL;
             }
             if (!level.isClientSide()) {
                 trellisBlockEntity.plant(matches.get(0).getKey(), 0, stack.copyWithCount(1));
                 if (!player.getAbilities().instabuild) stack.shrink(1);
             }
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moving) {
@@ -131,7 +132,7 @@ public class TrellisBlock extends Block
             TrellisHelpers.Irrigation.update(level, trellisBlockEntity, trellisBlockEntity.moisture());
     }
 
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean client) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
         if (!(level.getBlockEntity(pos) instanceof TrellisBlockEntity trellisBlockEntity)) return false;
         if (level instanceof ServerLevel serverLevel)
             return CropBehaviors.attempt(serverLevel, trellisBlockEntity, true, true);

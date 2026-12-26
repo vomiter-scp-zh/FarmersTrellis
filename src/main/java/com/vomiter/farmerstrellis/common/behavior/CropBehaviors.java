@@ -13,6 +13,7 @@ import com.vomiter.farmerstrellis.common.block.trellis.TrellisBlockEntity;
 import com.vomiter.farmerstrellis.common.condition.TrellisConditions;
 import com.vomiter.farmerstrellis.common.condition.ConditionSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +24,7 @@ import java.util.function.*;
 
 public final class CropBehaviors {
 
-    static final Map<ResourceLocation, Function<JsonObject, IAction>> actions = new HashMap<>();
+    static final Map<ResourceLocation, BiFunction<JsonObject, HolderLookup.Provider, IAction>> actions = new HashMap<>();
     public static final ResourceLocation NOOP = id("noop");
 
     private static final IAction NOOP_ACTION = new IAction() {
@@ -47,6 +48,11 @@ public final class CropBehaviors {
 
     public static void registerBehavior(
             ResourceLocation key, Function<JsonObject, IAction> factory) {
+        registerBehavior(key, (json, registries) -> factory.apply(json));
+    }
+
+    public static void registerBehavior(
+            ResourceLocation key, BiFunction<JsonObject, HolderLookup.Provider, IAction> factory) {
         if (actions.putIfAbsent(key, Objects.requireNonNull(factory)) != null)
             throw new IllegalArgumentException("Duplicate trellis behavior " + key);
     }

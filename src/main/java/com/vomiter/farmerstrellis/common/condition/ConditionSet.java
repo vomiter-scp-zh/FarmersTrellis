@@ -3,6 +3,9 @@ package com.vomiter.farmerstrellis.common.condition;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderLookup;
+import com.mojang.serialization.JsonOps;
+import com.google.gson.JsonSyntaxException;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -31,8 +34,8 @@ public record ConditionSet(List<LootItemCondition> conditions, List<Requirement>
                 new Requirement(Kind.MOISTURE, 7, null)));
     }
 
-    public static ConditionSet parse(JsonElement json) {
-        var conditions = TrellisConditions.parse(json);
+    public static ConditionSet parse(JsonElement json, HolderLookup.Provider registries) {
+        var conditions = TrellisConditions.parse(json, registries);
         var requirements = new ArrayList<Requirement>();
         for (var element : json.getAsJsonArray()) requirements.add(describe(element.getAsJsonObject()));
         return new ConditionSet(conditions, requirements);
@@ -58,7 +61,7 @@ public record ConditionSet(List<LootItemCondition> conditions, List<Requirement>
     }
 
     private static Requirement range(Kind kind, JsonElement json) {
-        var range = MinMaxBounds.Ints.fromJson(json);
-        return new Requirement(kind, range.getMin(), range.getMax());
+        var range = MinMaxBounds.Ints.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(JsonSyntaxException::new);
+        return new Requirement(kind, range.min().orElse(null), range.max().orElse(null));
     }
 }

@@ -7,16 +7,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.core.HolderLookup;
+import com.vomiter.farmerstrellis.common.DataManager;
 
 import java.util.List;
 
 public record Aging(int amount, ItemStack matureItem) implements IActionWithProduct {
-    public static Aging parse(JsonObject json) {
+    public static Aging parse(JsonObject json, HolderLookup.Provider registries) {
         return new Aging(
                 GsonHelper.getAsInt(json, "amount", 1),
                 json.has("mature_item")
-                        ? ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "mature_item"))
+                        ? DataManager.parseStack(json.get("mature_item"), registries)
                         : ItemStack.EMPTY);
     }
 

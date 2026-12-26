@@ -2,6 +2,8 @@ package com.vomiter.farmerstrellis.common.block.fruit;
 
 import com.vomiter.farmerstrellis.common.DataManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.*;
@@ -66,7 +68,7 @@ public class DynamicTrellisFruitBlock extends TrellisFruitBlock implements Entit
             return List.of();
         var fruit = f.definition();
         if (fruit == null || fruit.lootTable() == null) return List.of();
-        var table = builder.getLevel().getServer().getLootData().getLootTable(fruit.lootTable());
+        var table = builder.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, fruit.lootTable()));
         return table.getRandomItems(
                 builder.withParameter(LootContextParams.BLOCK_STATE, state)
                         .create(LootContextParamSets.BLOCK));

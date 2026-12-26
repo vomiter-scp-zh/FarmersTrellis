@@ -1,19 +1,24 @@
 package com.vomiter.farmerstrellis.common.block.trellis;
 
+import com.mojang.serialization.Dynamic;
 import com.vomiter.farmerstrellis.client.TrellisModels;
 import com.vomiter.farmerstrellis.common.DataManager;
 import com.vomiter.farmerstrellis.registry.TrellisBlockEntities;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.*;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.*;
 
@@ -58,13 +63,13 @@ public class TrellisBlockEntity extends BlockEntity {
         if (external.entrySet().removeIf(entry -> {
             var at = worldPosition.offset(entry.getKey());
             return level.hasChunkAt(at)
-                    && !level.getBlockState(at).is(Objects.requireNonNull(ForgeRegistries.BLOCKS.getValue(entry.getValue())));
+                    && !level.getBlockState(at).is(Objects.requireNonNull(BuiltInRegistries.BLOCK.get(entry.getValue())));
         })) setChanged();
     }
 
     public int externalFruitCount(ServerLevel level, ResourceLocation block) {
         int count = 0;
-        var fruit = ForgeRegistries.BLOCKS.getValue(block);
+        var fruit = BuiltInRegistries.BLOCK.get(block);
         for (var entry : external.entrySet()) {
             if (!block.equals(entry.getValue())) continue;
             var at = worldPosition.offset(entry.getKey());
@@ -130,8 +135,8 @@ public class TrellisBlockEntity extends BlockEntity {
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (cropId != null) {
             tag.putString("Crop", cropId.toString());
             var positions = new CompoundTag();
@@ -140,12 +145,12 @@ public class TrellisBlockEntity extends BlockEntity {
             tag.put("External", positions);
             tag.putInt("Stage", stage);
             tag.putInt("Moisture", moisture);
-            tag.put("Recoverable", recoverableItem.save(new CompoundTag()));
+            tag.put("Recoverable", recoverableItem.saveOptional(registries));
         }
     }
 
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
 
         external.clear();
         var positions = tag.getCompound("External");
@@ -156,14 +161,26 @@ public class TrellisBlockEntity extends BlockEntity {
         cropId = tag.contains("Crop") ? ResourceLocation.parse(tag.getString("Crop")) : null;
         stage = tag.getInt("Stage");
         moisture = tag.getInt("Moisture");
-        recoverableItem = ItemStack.of(tag.getCompound("Recoverable"));
+        recoverableItem = readRecoverable(registries, tag.getCompound("Recoverable"));
         if (level != null && level.isClientSide) {
             requestModelDataUpdate();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
         }
     }
 
-    public CompoundTag getUpdateTag() {
+    private static ItemStack readRecoverable(HolderLookup.Provider registries, CompoundTag compoundTag) {
+        // Vanilla's chunk fixer does not know about our nested 1.20.1 ItemStack.
+        if (compoundTag.contains("Count", Tag.TAG_BYTE)) {
+            if (compoundTag.getByte("Count") <= 0) return ItemStack.EMPTY;
+            var oldStack = new Dynamic<>(NbtOps.INSTANCE, compoundTag);
+            var upgraded = DataFixers.getDataFixer().update(References.ITEM_STACK, oldStack, 3465,
+                    SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+            return ItemStack.parse(registries, upgraded.getValue()).orElse(ItemStack.EMPTY);
+        }
+        return ItemStack.parseOptional(registries, compoundTag);
+    }
+
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         var tag = new CompoundTag();
         tag.putInt("Stage", stage);
         if (cropId != null) tag.putString("Crop", cropId.toString());

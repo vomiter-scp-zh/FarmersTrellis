@@ -5,9 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:scaffolding"
-            ]
+            "items": "minecraft:scaffolding"
           }
         ]
       },
@@ -22,14 +20,13 @@
   },
   "requirements": [
     [
-      "has_scaffolding",
-      "has_the_recipe"
+      "has_the_recipe",
+      "has_scaffolding"
     ]
   ],
   "rewards": {
     "recipes": [
       "farmerstrellis:trellis"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }

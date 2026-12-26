@@ -14,7 +14,7 @@
     "S#S"
   ],
   "result": {
-    "item": "farmerstrellis:trellis"
-  },
-  "show_notification": true
+    "count": 1,
+    "id": "farmerstrellis:trellis"
+  }
 }

@@ -12,34 +12,34 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.ChunkRenderTypeSet;
-import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.*;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.*;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
 import java.util.*;
 
-@Mod.EventBusSubscriber(
+@EventBusSubscriber(
         modid = FarmersTrellis.MOD_ID,
-        bus = Mod.EventBusSubscriber.Bus.MOD,
         value = Dist.CLIENT)
 public final class TrellisModels {
     public static final ModelProperty<Visual> KEY = new ModelProperty<>();
 
     @SubscribeEvent
     public static void register(ModelEvent.RegisterAdditional event) {
-        AssetsManager.load(Minecraft.getInstance().getResourceManager(), event::register);
+        AssetsManager.load(Minecraft.getInstance().getResourceManager(), id -> event.register(ModelResourceLocation.standalone(id)));
     }
 
     @SubscribeEvent
@@ -64,7 +64,7 @@ public final class TrellisModels {
         private final Map<ResourceLocation, NavigableMap<Integer, BakedModel>> stages =
                 new HashMap<>();
 
-        Combined(BakedModel base, Map<ResourceLocation, BakedModel> models, BlockState state) {
+        Combined(BakedModel base, Map<ModelResourceLocation, BakedModel> models, BlockState state) {
             super(base);
             if (state.getBlock() instanceof TrellisBlock) {
                 AssetsManager.crops.forEach((id, definitions) -> {
@@ -95,7 +95,7 @@ public final class TrellisModels {
                         var baseModel = face.getAxis().isHorizontal()
                                 ? variants.getOrDefault("horizontal", variants.get("model"))
                                 : variants.get("model");
-                        var model = models.get(override != null ? override : baseModel);
+                        var model = models.get(ModelResourceLocation.standalone(override != null ? override : baseModel));
                         if (model == null) return;
                         var quads = new ArrayList<BakedQuad>();
                         var random = RandomSource.create(0);

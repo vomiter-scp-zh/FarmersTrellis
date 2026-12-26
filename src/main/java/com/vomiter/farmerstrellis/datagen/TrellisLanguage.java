@@ -2,7 +2,7 @@ package com.vomiter.farmerstrellis.datagen;
 
 import com.vomiter.farmerstrellis.FarmersTrellis;
 import net.minecraft.data.PackOutput;
-import net.minecraftforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.common.data.LanguageProvider;
 
 final class TrellisLanguage extends LanguageProvider {
     private final boolean traditionalChinese;

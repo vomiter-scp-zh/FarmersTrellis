@@ -10,12 +10,12 @@ import com.vomiter.farmerstrellis.registry.TrellisItems;
 import com.vomiter.farmerstrellis.registry.TrellisBlockEntities;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.bus.api.IEventBus;
 
 @Mod(FarmersTrellis.MOD_ID)
 public class FarmersTrellis {
@@ -25,14 +25,13 @@ public class FarmersTrellis {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
-    public FarmersTrellis() {
-        var bus = FMLJavaModLoadingContext.get().getModEventBus();
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, TrellisConfig.SPEC);
+    public FarmersTrellis(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, TrellisConfig.SPEC);
         TrellisBlocks.register(bus);
         TrellisItems.register(bus);
         TrellisBlockEntities.register(bus);
         DataManager.init();
-        TrellisNetWork.init();
+        TrellisNetWork.init(bus);
         TrellisConditions.register(bus);
         CropBehaviors.init();
         bus.addListener(this::tab);

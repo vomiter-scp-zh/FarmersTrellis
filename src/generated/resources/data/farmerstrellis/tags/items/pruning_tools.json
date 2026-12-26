@@ -1,9 +1,0 @@
-{
-  "values": [
-    "#forge:shears",
-    {
-      "id": "#forge:tools/shears",
-      "required": false
-    }
-  ]
-}

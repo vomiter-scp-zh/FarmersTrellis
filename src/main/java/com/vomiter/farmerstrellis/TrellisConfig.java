@@ -1,14 +1,14 @@
 package com.vomiter.farmerstrellis;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class TrellisConfig {
-    public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.BooleanValue BONEMEAL_GROWTH_IGNORING_CONDITIONS;
-    public static final ForgeConfigSpec.IntValue BONEMEAL_SPREAD_LIMIT;
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.BooleanValue BONEMEAL_GROWTH_IGNORING_CONDITIONS;
+    public static final ModConfigSpec.IntValue BONEMEAL_SPREAD_LIMIT;
 
     static {
-        var builder = new ForgeConfigSpec.Builder();
+        var builder = new ModConfigSpec.Builder();
         BONEMEAL_GROWTH_IGNORING_CONDITIONS = builder
                 .comment("Whether bone meal ignores the growth conditions of DEFAULT behaviors.")
                 .define("BonemealGrowthIgnoringConditions", true);

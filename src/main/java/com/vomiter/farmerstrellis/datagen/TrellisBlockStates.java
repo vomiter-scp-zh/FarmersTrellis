@@ -6,8 +6,8 @@ import com.vomiter.farmerstrellis.registry.TrellisBlocks;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.client.model.generators.BlockStateProvider;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 final class TrellisBlockStates extends BlockStateProvider {
     TrellisBlockStates(PackOutput output, ExistingFileHelper files) {

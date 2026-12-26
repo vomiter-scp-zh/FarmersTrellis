@@ -6,7 +6,7 @@ import com.vomiter.farmerstrellis.common.DataManager;
 import com.vomiter.farmerstrellis.registry.TrellisBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
 import net.minecraft.core.registries.Registries;
@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +45,7 @@ public class TrellisHelpers {
     static void prune(Level level, Player player, InteractionHand hand, BlockHitResult hit, TrellisBlockEntity trellisBlockEntity, ItemStack stack) {
         if (!level.isClientSide) {
             trellisBlockEntity.prune(hit.getDirection());
-            stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         }
     }
 
@@ -104,8 +105,8 @@ public class TrellisHelpers {
             var previous = DispenserBlock.DISPENSER_REGISTRY.get(Items.SHEARS);
             var pruning = new Pruning();
             DispenserBlock.registerBehavior(Items.SHEARS, (source, stack) -> {
-                var face = source.getBlockState().getValue(DispenserBlock.FACING);
-                if (source.getLevel().getBlockEntity(source.getPos().relative(face))
+                var face = source.state().getValue(DispenserBlock.FACING);
+                if (source.level().getBlockEntity(source.pos().relative(face))
                         instanceof TrellisBlockEntity trellis && trellis.cropId() != null)
                     return pruning.dispense(source, stack);
                 return previous.dispense(source, stack);
@@ -113,16 +114,13 @@ public class TrellisHelpers {
         }
 
         protected @NotNull ItemStack execute(BlockSource source, @NotNull ItemStack stack) {
-            var face = source.getBlockState().getValue(DispenserBlock.FACING);
-            var level = source.getLevel();
-            if (!(level.getBlockEntity(source.getPos().relative(face)) instanceof TrellisBlockEntity trellisBlockEntity)
+            var face = source.state().getValue(DispenserBlock.FACING);
+            var level = source.level();
+            if (!(level.getBlockEntity(source.pos().relative(face)) instanceof TrellisBlockEntity trellisBlockEntity)
                     || trellisBlockEntity.cropId() == null) return super.execute(source, stack);
             trellisBlockEntity.prune(face.getOpposite());
             setSuccess(true);
-            if (stack.hurt(1, level.random, null)) {
-                stack.shrink(1);
-                stack.setDamageValue(0);
-            }
+            stack.hurtAndBreak(1, level, null, item -> {});
             return stack;
         }
     }

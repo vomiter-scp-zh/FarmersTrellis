@@ -9,7 +9,8 @@ import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -23,8 +24,7 @@ final class TrellisItemTags extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
         tag(key(FarmersTrellis.id("pruning_tools")))
-                .addTag(key(ResourceLocation.parse("forge:shears")))
-                .addOptionalTag(ResourceLocation.parse("forge:tools/shears"));
+                .addTag(Tags.Items.TOOLS_SHEAR);
         tag(key(FarmersTrellis.id("tomato_drop")))
                 .addOptional(ResourceLocation.parse("farmersdelight:tomato"));
     }

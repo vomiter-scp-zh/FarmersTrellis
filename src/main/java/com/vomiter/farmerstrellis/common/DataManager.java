@@ -9,8 +9,8 @@ import com.vomiter.farmerstrellis.common.block.trellis.TrellisBlockEntity;
 import com.vomiter.farmerstrellis.common.condition.TrellisConditions;
 import com.vomiter.farmerstrellis.common.condition.ConditionSet;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraft.world.level.storage.loot.LootDataResolver;
+import net.minecraft.core.HolderLookup;
+import com.mojang.serialization.JsonOps;
 import com.vomiter.farmerstrellis.common.behavior.action.Yielding;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.resources.ResourceLocation;
@@ -20,10 +20,10 @@ import net.minecraft.server.packs.resources.*;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.event.*;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.common.conditions.ConditionalOps;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 import java.util.*;
 
@@ -61,8 +61,6 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
     private final Map<ResourceLocation, Fruit> loadedFruits = new LinkedHashMap<>();
     public final Map<ResourceLocation, Crop> crops = Collections.unmodifiableMap(loadedCrops);
     public final Map<ResourceLocation, Fruit> fruits = Collections.unmodifiableMap(loadedFruits);
-    private LootDataResolver lootData;
-    private ICondition.IContext conditionContext = ICondition.IContext.EMPTY;
 
     public List<ItemStack> fruitItems(ResourceLocation id) {
         var fruit = fruits.get(id);
@@ -71,12 +69,10 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
 
     private JsonObject accepted = new JsonObject();
     public static void init() {
-        MinecraftForge.EVENT_BUS.addListener(DataManager::registerLoader);
+        NeoForge.EVENT_BUS.addListener(DataManager::registerLoader);
     }
 
     private static void registerLoader(AddReloadListenerEvent event) {
-        SERVER.lootData = event.getServerResources().getLootData();
-        SERVER.conditionContext = event.getConditionContext();
         event.addListener(SERVER);
     }
 
@@ -97,10 +93,10 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
     }
 
     protected void apply(JsonObject data, ResourceManager manager, ProfilerFiller profiler) {
-        load(data);
+        load(data, getRegistryLookup());
     }
 
-    public void load(JsonObject data) {
+    public void load(JsonObject data, HolderLookup.Provider registries) {
         loadedCrops.clear();
         loadedFruits.clear();
         accepted = new JsonObject();
@@ -115,9 +111,10 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
                     var json = GsonHelper.convertToJsonObject(entry.getValue(), "definition");
                     if (!GsonHelper.getAsBoolean(json, "enabled", true)) continue;
                     // Client snapshots already contain only server-accepted definitions.
-                    if (this != CLIENT && !CraftingHelper.processConditions(json, "forge:conditions", conditionContext)) continue;
-                    if (folder.equals("trellis_fruit")) loadedFruits.put(key, parseFruit(json));
-                    else loadedCrops.put(key, parse(json, source));
+                    if (this != CLIENT && !ICondition.conditionsMatched(
+                            new ConditionalOps<>(registries.createSerializationContext(JsonOps.INSTANCE), getContext()), json)) continue;
+                    if (folder.equals("trellis_fruit")) loadedFruits.put(key, parseFruit(json, registries));
+                    else loadedCrops.put(key, parse(json, source, registries));
                     valid.add(entry.getKey(), json);
                 } catch (ResourceLocationException | JsonParseException ex) {
                     LogUtils.getLogger().warn("Failed to load {}; definition skipped. {}", source, ex.getMessage());
@@ -127,7 +124,7 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
         }
     }
 
-    private static Fruit parseFruit(JsonObject json) {
+    private static Fruit parseFruit(JsonObject json, HolderLookup.Provider registries) {
         int light = GsonHelper.getAsInt(json, "light", 0);
         if (light < 0 || light > 15)
             throw new JsonSyntaxException("light must be an integer from 0 to 15, got " + light);
@@ -141,27 +138,37 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
         if (json.has("display_drops")) {
             var drops = GsonHelper.getAsJsonArray(json, "display_drops");
             for (int i = 0; i < drops.size(); i++) {
-                var drop = drops.get(i);
-                items.add(drop.isJsonPrimitive()
-                        ? new ItemStack(GsonHelper.convertToItem(drop, "item"))
-                        : ShapedRecipe.itemStackFromJson(GsonHelper.convertToJsonObject(drop, "item stack")));
+                items.add(parseStack(drops.get(i), registries));
             }
         }
         return new Fruit(light, hardness, GsonHelper.getAsBoolean(json, "collision", false),
                 GsonHelper.getAsBoolean(json, "right_click_harvest", false), table, items);
     }
 
-    private Crop parse(JsonObject json, String source) {
+    public static ItemStack parseStack(JsonElement drop, HolderLookup.Provider registries) {
+        JsonObject stack;
+        if (drop.isJsonPrimitive()) {
+            stack = new JsonObject();
+            stack.add("id", drop);
+        } else {
+            stack = GsonHelper.convertToJsonObject(drop, "item stack").deepCopy();
+            if (stack.has("item") && !stack.has("id")) stack.add("id", stack.remove("item"));
+        }
+        return ItemStack.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), stack)
+                .getOrThrow(JsonSyntaxException::new);
+    }
+
+    private Crop parse(JsonObject json, String source, HolderLookup.Provider registries) {
         var stages = GsonHelper.getAsJsonObject(json, "stages");
         var list = new ArrayList<List<Rule>>();
         var defaults = json.has("default_conditions")
-                ? ConditionSet.parse(json.get("default_conditions"))
+                ? ConditionSet.parse(json.get("default_conditions"), registries)
                 : ConditionSet.defaults();
         var survival = json.has("can_survive")
-                ? TrellisConditions.parse(json.get("can_survive"))
+                ? TrellisConditions.parse(json.get("can_survive"), registries)
                 : List.of(TrellisConditions.notWaterLogged());
-        if (lootData != null) TrellisConditions.validate(survival, lootData);
-        if (stages.size() == 0)
+        if (this != CLIENT) TrellisConditions.validate(survival, registries);
+        if (stages.isEmpty())
             throw new JsonSyntaxException("stages must contain at least stage '0'");
         for (int i = 0; i < stages.size(); i++) {
             String stageKey = Integer.toString(i);
@@ -177,7 +184,7 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
                 var element = behaviors.get(j);
                 String rulePath = path + "[" + j + "]";
                 var behavior = GsonHelper.convertToJsonObject(element, "behavior");
-                var rule = parseRule(behavior, defaults, stages.size() - 1);
+                var rule = parseRule(behavior, defaults, stages.size() - 1, registries);
                 if (rule.bonemeal() != BonemealEffect.NONE) totalBonemealWeight += rule.bonemealWeight();
                 if (totalBonemealWeight > Integer.MAX_VALUE)
                     throw new JsonSyntaxException(rulePath + ".bonemeal_weight raises total stage bonemeal weight above "
@@ -195,18 +202,19 @@ public final class DataManager extends SimplePreparableReloadListener<JsonObject
             }
             list.add(List.copyOf(rules));
         }
-        var seed = Ingredient.fromJson(GsonHelper.getNonNull(json, "seed"));
+        var seed = Ingredient.CODEC_NONEMPTY.parse(registries.createSerializationContext(JsonOps.INSTANCE), GsonHelper.getNonNull(json, "seed"))
+                .getOrThrow(JsonSyntaxException::new);
         return new Crop(seed, List.copyOf(list), defaults, survival);
     }
 
-    private Rule parseRule(JsonObject behavior, ConditionSet defaults, int maxStage) {
-        var rule = Rule.parse(behavior, defaults);
+    private Rule parseRule(JsonObject behavior, ConditionSet defaults, int maxStage, HolderLookup.Provider registries) {
+        var rule = Rule.parse(behavior, defaults, registries);
         rule.action().validate(maxStage);
-        // LootDataManager has applied before this appended reload listener.
+        // Reloadable loot registries have been loaded before this appended listener.
         // Client snapshots parse conditions for display, never evaluate them.
-        if (lootData != null) {
-            TrellisConditions.validate(rule.conditions(), lootData);
-            TrellisConditions.validate(rule.bonemealConditions(), lootData);
+        if (this != CLIENT) {
+            TrellisConditions.validate(rule.conditions(), registries);
+            TrellisConditions.validate(rule.bonemealConditions(), registries);
         }
         if (rule.action() instanceof Yielding y
                 && y.dynamic() != null

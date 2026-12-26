@@ -18,7 +18,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.List;
 
@@ -37,7 +37,7 @@ public record Yielding(
                         : null;
         var block =
                 key == null
-                        ? ForgeRegistries.BLOCKS.getValue(
+                        ? BuiltInRegistries.BLOCK.get(
                                 ResourceLocation.parse(GsonHelper.getAsString(fruit, "block")))
                         : TrellisBlocks.DYNAMIC_FRUIT.get();
         if (block == null || block.defaultBlockState().isAir())
@@ -115,7 +115,7 @@ public record Yielding(
 
     @Override
     public boolean run(ServerLevel level, TrellisBlockEntity trellisBlockEntity, boolean simulate, boolean bonemeal) {
-        var key = ForgeRegistries.BLOCKS.getKey(state.getBlock());
+        var key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         var origin = trellisBlockEntity.getBlockPos();
         if (!simulate) trellisBlockEntity.refreshExternalFruits(level);
         boolean attached = state.hasProperty(PEDICLE);
